@@ -762,7 +762,7 @@ export function AirawatMap({
           <span className="border border-rule bg-surface px-2.5 py-1 type-caption text-text">
             {filteredLocations.length} locations · {filteredLocations.filter((l) => l.live).length} live · Zoom {currentZoom}x
           </span>
-          <span className="border border-border bg-surface px-2 py-0.5 type-caption text-text-muted">
+          <span className="max-w-[200px] truncate border border-border bg-surface px-2 py-0.5 type-caption text-text-muted sm:max-w-none">
             {viewMode === 'satellite' ? TILE_SOURCES.satellite.attribution : TILE_SOURCES.street.attribution}
           </span>
         </div>
@@ -800,7 +800,7 @@ export function AirawatMap({
           </div>
 
           {selectedLocation.details && selectedLocation.details.length > 0 ? (
-            <dl className="grid grid-cols-3 gap-3 border-t border-border pt-2.5 md:border-t-0 md:border-l md:pt-0 md:pl-4">
+            <dl className="grid grid-cols-2 gap-3 border-t border-border pt-2.5 sm:grid-cols-3 md:border-t-0 md:border-l md:pt-0 md:pl-4">
               {selectedLocation.details.slice(0, 3).map((d) => (
                 <div key={d.label} className="min-w-0">
                   <dt className="truncate type-label text-text-muted">{d.label}</dt>

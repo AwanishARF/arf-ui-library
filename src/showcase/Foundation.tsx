@@ -172,10 +172,10 @@ function Colours() {
         <SubHead>Families.</SubHead>
         <div className="flex flex-col gap-3">
           {families.map((f) => (
-            <div key={f[0].name} className="grid grid-cols-5 border border-border">
+            <div key={f[0].name} className="grid grid-cols-2 border border-border sm:grid-cols-5">
               {f.map((s) => (
                 <div key={s.name} className={cx(s.cls, 'flex h-20 flex-col justify-between p-3')}>
-                  <span className={cx('type-label', s.dark ? 'text-paper' : 'text-ink')}>{s.name}</span>
+                  <span className={cx('type-label truncate', s.dark ? 'text-paper' : 'text-ink')}>{s.name}</span>
                   <span className={cx('type-caption', s.dark ? 'text-paper' : 'text-ink')}>{s.hex}</span>
                 </div>
               ))}
@@ -577,7 +577,7 @@ function Typography() {
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <Specimen name="Figures" code="FIGURE-XL · FIGURE-M">
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             {[
               { f: '82%', l: 'PGR complaints closed within 48 hours' },
               { f: '1,240', l: 'VMS cameras reporting, Kanpur' },
@@ -817,7 +817,7 @@ function Spacing() {
           <Caption className="mt-5 block">Controls 40px tall (32 small, 48 large). Header strips 20 to 32px.</Caption>
         </Specimen>
         <Specimen name="Radius" code="RADIUS">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[
               { t: 'radius-0', cls: 'rounded-0', use: 'Everything by default', el: <span className="block size-16 border border-rule bg-surface-raised" /> },
               { t: 'radius-pill', cls: 'rounded-pill', use: 'Stage tags only', el: <span className="inline-flex h-7 items-center rounded-pill border border-stage-live px-3 type-label text-stage-live">Live</span> },
@@ -850,7 +850,7 @@ function Spacing() {
         </div>
         {grid === 'web' ? (
           <div className="flex flex-col gap-3">
-            <div className="grid h-40 grid-cols-12 gap-6 border border-border bg-surface-raised px-8">
+            <div className="grid h-40 grid-cols-12 gap-1.5 border border-border bg-surface-raised px-2 sm:gap-6 sm:px-8">
               {Array.from({ length: 12 }, (_, i) => (
                 <div key={i} className="flex items-end justify-center bg-slate-tint pb-2">
                   <span className="type-caption text-text-label">{i + 1}</span>
@@ -880,8 +880,8 @@ function Spacing() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="relative h-56 bg-blueprint-grid p-6">
-              <div className="flex h-full items-center justify-center gap-10">
+            <div className="relative min-h-56 overflow-x-auto bg-blueprint-grid p-4 sm:p-6">
+              <div className="flex h-full min-w-[480px] items-center justify-center gap-6 sm:gap-10 pb-6 sm:pb-0">
                 <div className="w-48 border border-slate-light">
                   <div className="flex h-5 items-center justify-between border-b border-slate-light px-2">
                     <span className="type-caption text-slate-light">Citizen</span>

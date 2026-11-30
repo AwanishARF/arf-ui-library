@@ -450,7 +450,7 @@ export function ProjectThemeBar({ className }: { className?: string }) {
   }
 
   return (
-    <div className={cx('sticky top-0 z-30 border-b border-rule bg-surface', className)}>
+    <div className={cx('sticky top-14 lg:top-0 z-30 border-b border-rule bg-surface', className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-raised px-4 py-2 md:px-6">
         <div className="flex items-center gap-2.5">
           <span
@@ -459,10 +459,10 @@ export function ProjectThemeBar({ className }: { className?: string }) {
             style={{ backgroundColor: theme.primary }}
           />
           <span className="type-label text-text-label">Project theme</span>
-          <span className="type-caption text-text-muted">· 9 Airawat solutions · Shared component library</span>
+          <span className="hidden type-caption text-text-muted md:inline">· 9 Airawat solutions · Shared component library</span>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="flex items-center gap-2 type-caption text-text-muted">
+        <div className="flex flex-wrap items-center gap-3 md:gap-4">
+          <span className="hidden items-center gap-2 type-caption text-text-muted lg:flex">
             <span>Ground:</span>
             <span
               aria-hidden="true"
@@ -471,7 +471,7 @@ export function ProjectThemeBar({ className }: { className?: string }) {
             />
             <span className="font-mono text-[11px] text-text">{theme.groundLabel}</span>
           </span>
-          <span className="flex items-center gap-2 type-caption text-text-muted">
+          <span className="hidden items-center gap-2 type-caption text-text-muted sm:flex">
             <span>Primary CTA:</span>
             <span
               aria-hidden="true"

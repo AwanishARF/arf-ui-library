@@ -1,0 +1,46 @@
+name: Publish AR UI Components to GitHub Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version bump (e.g. patch, minor, major, or explicit 1.0.1)'
+        required: true
+        default: 'patch'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@airawat'
+
+      - name: Install Root Dependencies
+        run: npm ci
+
+      - name: Build @airawat/ar-ui-components
+        run: |
+          npx vite build --config packages/ar-ui-components/vite.config.ts
+          npx tsc --project packages/ar-ui-components/tsconfig.build.json
+
+      - name: Run Typecheck on Consumer Application
+        run: npx tsc --project examples/react-app/tsconfig.json
+
+      - name: Publish Package to GitHub Packages
+        working-directory: packages/ar-ui-components
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

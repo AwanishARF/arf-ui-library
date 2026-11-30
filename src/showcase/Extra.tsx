@@ -265,27 +265,29 @@ export function DataTableSection() {
       accent="act on."
       intro="Tables sit under a 1px rule with mono column labels. Columns sort with one click. Selecting rows raises an ink action bar. Numbers align right and codes are set in mono."
     >
-      <div className="border border-border">
-        <DataTable
-          columns={columns}
-          rows={sampleRows}
-          rowKey={(r) => r.id}
-          selectable
-          pageSize={6}
-          caption="Sample grievances"
-          onRowClick={(r) => push({ tone: 'info', module: 'PGR', title: `Opened ${r.id}` })}
-          bulkActions={(sel, clear) => (
-            <>
-              <Button size="sm" variant="secondary" onClick={() => { push({ tone: 'success', module: 'PGR', title: `${sel.length} assigned.` }); clear() }}>
-                Assign
-              </Button>
-              <Button size="sm" variant="ghost" onClick={clear}>
-                Clear
-              </Button>
-            </>
-          )}
-        />
-      </div>
+      <Specimen name="Data table with sorting & selection" code="TBL" bodyClass="p-0!">
+        <div className="border border-border">
+          <DataTable
+            columns={columns}
+            rows={sampleRows}
+            rowKey={(r) => r.id}
+            selectable
+            pageSize={6}
+            caption="Sample grievances"
+            onRowClick={(r) => push({ tone: 'info', module: 'PGR', title: `Opened ${r.id}` })}
+            bulkActions={(sel, clear) => (
+              <>
+                <Button size="sm" variant="secondary" onClick={() => { push({ tone: 'success', module: 'PGR', title: `${sel.length} assigned.` }); clear() }}>
+                  Assign
+                </Button>
+                <Button size="sm" variant="ghost" onClick={clear}>
+                  Clear
+                </Button>
+              </>
+            )}
+          />
+        </div>
+      </Specimen>
       <Rules items={['Right-align numbers and their headers. Show units in the cell, not only in the header.', 'Row click opens a drawer, never a new page, so the list position is kept.', 'Keep row height at 44 px or more for touch.']} />
     </Section>
   )

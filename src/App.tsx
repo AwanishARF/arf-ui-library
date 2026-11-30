@@ -11,6 +11,7 @@ import {
   VastuMotif,
 } from '@/ds'
 import { Dashboard } from './dashboard/Dashboard'
+import { InstallationSection } from './showcase/Installation'
 import { Application } from './showcase/Application'
 import { Base } from './showcase/Base'
 import { Foundation } from './showcase/Foundation'
@@ -218,7 +219,7 @@ function SystemShowcase() {
           surfaceTheme === 'ink' ? 'theme-ink bg-grad-ink-slate' : 'bg-surface',
         )}
       >
-        <aside className="sticky top-0 z-20 border-b border-border bg-surface-raised lg:h-screen lg:border-r lg:border-b-0">
+        <aside className="sticky top-0 z-40 border-b border-border bg-surface-raised lg:h-screen lg:border-r lg:border-b-0">
           <div className="flex h-14 items-center justify-between border-b border-rule px-5">
             <span className="flex items-center gap-3">
               <span className="inline-flex h-6 aspect-[3/1] items-center justify-center border border-dashed border-border-strong type-caption text-text-muted">Logo</span>
@@ -272,6 +273,7 @@ function SystemShowcase() {
           <ProjectThemeBar />
           <ProjectThemeBanner />
           <Cover />
+          <InstallationSection />
           <GroupOpener
             number="01"
             title="Foundation"

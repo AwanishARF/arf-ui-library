@@ -65,7 +65,7 @@ export function MonthGrid({
   const isEdge = (d: Date) => (range?.start && sameDay(d, range.start)) || (range?.end && sameDay(d, range.end))
 
   return (
-    <div className="w-[296px]">
+    <div className="w-full max-w-[296px]">
       <div className="mb-3 flex items-center justify-between">
         <IconButton glyph="chevron-left" label="Previous month" size="sm" onClick={() => shift(-1)} />
         <span className="type-heading text-text" aria-live="polite">
@@ -133,10 +133,10 @@ export function Calendar({ events }: { events: CalendarEvent[] }) {
   const dayEvents = events.filter((e) => sameDay(e.date, selected))
   return (
     <div className="flex flex-col border border-border bg-surface md:flex-row">
-      <div className="border-b border-border p-5 md:border-r md:border-b-0">
+      <div className="border-b border-border p-3 sm:p-5 md:border-r md:border-b-0">
         <MonthGrid value={selected} onSelect={setSelected} events={events} />
       </div>
-      <div className="flex min-w-64 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col sm:min-w-64">
         <div className="flex h-10 items-center justify-between border-b border-border px-5">
           <span className="type-label text-text-label">Agenda</span>
           <span className="type-caption text-text-muted">{formatDate(selected)}</span>
@@ -198,7 +198,7 @@ export function DatePicker({
           <Glyph name="calendar" className="text-text-muted" />
         </button>
         {open ? (
-          <div role="dialog" aria-label={`Choose ${label}`} className="absolute top-full left-0 z-30 mt-1 animate-pop border border-rule bg-surface p-4">
+          <div role="dialog" aria-label={`Choose ${label}`} className="absolute top-full left-0 z-30 mt-1 max-w-[calc(100vw-2rem)] animate-pop border border-rule bg-surface p-3 sm:p-4">
             <MonthGrid
               value={value}
               minDate={minDate}
@@ -244,7 +244,7 @@ export function DateRangePicker({ label, value, onChange }: { label: string; val
           <Glyph name="calendar" className="text-text-muted" />
         </button>
         {open ? (
-          <div role="dialog" aria-label={`Choose ${label}`} className="absolute top-full left-0 z-30 mt-1 animate-pop border border-rule bg-surface p-4">
+          <div role="dialog" aria-label={`Choose ${label}`} className="absolute top-full left-0 z-30 mt-1 max-w-[calc(100vw-2rem)] animate-pop border border-rule bg-surface p-3 sm:p-4">
             <MonthGrid range={value} onSelect={pick} />
           </div>
         ) : null}

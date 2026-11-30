@@ -54,49 +54,53 @@ function AlertsSection() {
       accent="what to do next."
       intro="Alerts are built like blueprint boxes: a header strip with the status word and a reference code, then a plain heading and one line of context. Toasts arrive on an ink gradient and leave after five seconds."
     >
-      <div className="flex flex-col gap-4">
-        <Banner tone="info" action={<Button size="sm" variant="secondary">View schedule</Button>}>
-          Planned maintenance on Sunday 02:00 to 04:00. VMS recording continues; the live wall pauses.
-        </Banner>
-        <Banner tone="critical">Data sync with the state IGRS portal has failed three times since 08:00.</Banner>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Alert tone="info" title="Grievance assigned to Ravi Shukla." code="PGR-24-08812">
-          Field officer, Zone 2. Expected closure by 14 June, 18:00.
-        </Alert>
-        <Alert tone="success" title="Payment received for MOH-PID-118204." code="PT-RCPT-55102">
-          ₹48,200 credited. Receipt sent to the registered mobile number.
-        </Alert>
-        {shown.a ? (
-          <Alert
-            tone="caution"
-            title="38 grievances will breach SLA in 6 hours."
-            code="PGR · ZONE 2"
-            onDismiss={() => setShown({ ...shown, a: false })}
-            actions={
-              <>
-                <Button size="sm">Review list</Button>
-                <Button size="sm" variant="ghost">
-                  Remind officers
-                </Button>
-              </>
-            }
-          >
-            Most are garbage complaints in Wards 12 and 18.
+      <Specimen name="Banners" code="ALT-BNR">
+        <div className="flex flex-col gap-4">
+          <Banner tone="info" action={<Button size="sm" variant="secondary">View schedule</Button>}>
+            Planned maintenance on Sunday 02:00 to 04:00. VMS recording continues; the live wall pauses.
+          </Banner>
+          <Banner tone="critical">Data sync with the state IGRS portal has failed three times since 08:00.</Banner>
+        </div>
+      </Specimen>
+      <Specimen name="Inline alerts" code="ALT-INLINE">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Alert tone="info" title="Grievance assigned to Ravi Shukla." code="PGR-24-08812">
+            Field officer, Zone 2. Expected closure by 14 June, 18:00.
           </Alert>
-        ) : null}
-        {shown.b ? (
-          <Alert
-            tone="critical"
-            title="CAM-KNP-0233 has been offline for 2 hours."
-            code="VMS-HLTH-0233"
-            onDismiss={() => setShown({ ...shown, b: false })}
-            actions={<Button size="sm" variant="critical">Raise maintenance ticket</Button>}
-          >
-            Bada Chauraha. Last frame received at 07:38. Power supply suspected.
+          <Alert tone="success" title="Payment received for MOH-PID-118204." code="PT-RCPT-55102">
+            ₹48,200 credited. Receipt sent to the registered mobile number.
           </Alert>
-        ) : null}
-      </div>
+          {shown.a ? (
+            <Alert
+              tone="caution"
+              title="38 grievances will breach SLA in 6 hours."
+              code="PGR · ZONE 2"
+              onDismiss={() => setShown({ ...shown, a: false })}
+              actions={
+                <>
+                  <Button size="sm">Review list</Button>
+                  <Button size="sm" variant="ghost">
+                    Remind officers
+                  </Button>
+                </>
+              }
+            >
+              Most are garbage complaints in Wards 12 and 18.
+            </Alert>
+          ) : null}
+          {shown.b ? (
+            <Alert
+              tone="critical"
+              title="CAM-KNP-0233 has been offline for 2 hours."
+              code="VMS-HLTH-0233"
+              onDismiss={() => setShown({ ...shown, b: false })}
+              actions={<Button size="sm" variant="critical">Raise maintenance ticket</Button>}
+            >
+              Bada Chauraha. Last frame received at 07:38. Power supply suspected.
+            </Alert>
+          ) : null}
+        </div>
+      </Specimen>
       <div className="grid gap-6 lg:grid-cols-2">
         <Specimen name="Toasts · middle top" code="TOAST-TOP">
           <div className="flex flex-wrap gap-2">
@@ -191,98 +195,100 @@ function NavigationSection({ onOpenCommand }: { onOpenCommand: () => void }) {
       accent="one shell."
       intro="A top bar carries the product lockup, module switcher, command search and the user. The side navigation groups each module under a mono label with its colour square. The active item fills ink."
     >
-      <div className="border border-rule">
-        <header className="flex h-14 items-stretch justify-between gap-6 border-b border-rule bg-surface px-4">
-          <div className="flex items-center gap-8">
-            <ProductLockup product="AIRAWAT OS" />
-            <div className="hidden items-stretch md:flex">
-              <TopNav
-                active={mod}
-                onSelect={(id) => {
-                  setMod(id)
-                  setActive(navSections.find((s) => s.code?.toLowerCase() === id)?.items[0].id ?? active)
-                }}
-                items={[
-                  { id: 'pgr', label: 'Grievances' },
-                  { id: 'vms', label: 'Video' },
-                  { id: 'pt', label: 'Property tax' },
-                ]}
-              />
+      <Specimen name="Application shell navigation" code="NAV-SHELL" bodyClass="p-0!">
+        <div className="border border-rule">
+          <header className="flex h-14 items-stretch justify-between gap-6 border-b border-rule bg-surface px-4">
+            <div className="flex items-center gap-8">
+              <ProductLockup product="AIRAWAT OS" />
+              <div className="hidden items-stretch md:flex">
+                <TopNav
+                  active={mod}
+                  onSelect={(id) => {
+                    setMod(id)
+                    setActive(navSections.find((s) => s.code?.toLowerCase() === id)?.items[0].id ?? active)
+                  }}
+                  items={[
+                    { id: 'pgr', label: 'Grievances' },
+                    { id: 'vms', label: 'Video' },
+                    { id: 'pt', label: 'Property tax' },
+                  ]}
+                />
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenCommand}
-              className="hidden h-9 w-60 cursor-pointer items-center justify-between border border-border-strong bg-surface-raised px-3 type-body-s text-text-muted hover:border-rule lg:flex"
-            >
-              <span>Search or jump to</span>
-              <kbd className="type-caption">Ctrl K</kbd>
-            </button>
-            <div ref={notifRef} className="relative">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-expanded={notifOpen}
-                aria-label="Notifications, 2 unread"
-                onClick={() => setNotifOpen((o) => !o)}
-                className="relative inline-flex h-9 cursor-pointer items-center gap-2 border border-transparent px-2 type-body-s text-text hover:bg-hover"
+                onClick={onOpenCommand}
+                className="hidden h-9 w-60 cursor-pointer items-center justify-between border border-border-strong bg-surface-raised px-3 type-body-s text-text-muted hover:border-rule lg:flex"
               >
-                Alerts <CountBadge value={2} tone="critical" />
+                <span>Search or jump to</span>
+                <kbd className="type-caption">Ctrl K</kbd>
               </button>
-              {notifOpen ? (
-                <div className="absolute top-full right-0 z-30 mt-2 w-80 border border-rule bg-surface">
-                  <NotificationItem unread tone="critical" module="VMS · Health" title="CAM-KNP-0233 offline for 2 hours" time="09:52" />
-                  <NotificationItem unread tone="caution" module="PGR · SLA" title="38 grievances near breach" time="09:30" />
-                  <NotificationItem module="PT" title="Rebate window opens on the 9th" time="Mon" />
-                </div>
-              ) : null}
-            </div>
-            <span className="mx-1 h-6 w-px bg-border" />
-            <Avatar name="Ayushi Mishra" size="sm" presence="online" />
-          </div>
-        </header>
-        <div className="grid min-h-[480px] grid-cols-1 md:grid-cols-[240px_1fr]">
-          <aside className="hidden border-r border-border bg-surface-raised md:block">
-            <SideNav
-              sections={navSections}
-              active={active}
-              onSelect={(id) => {
-                setActive(id)
-                setMod(navSections.find((s) => s.items.some((i) => i.id === id))?.code?.toLowerCase() ?? mod)
-              }}
-              footer={
-                <div className="flex items-center gap-3">
-                  <Avatar name="Ayushi Mishra" size="sm" />
-                  <div className="flex flex-col">
-                    <span className="type-body-s font-medium text-text">Ayushi Mishra</span>
-                    <span className="type-caption text-text-muted">Kanpur Nagar Nigam</span>
+              <div ref={notifRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={notifOpen}
+                  aria-label="Notifications, 2 unread"
+                  onClick={() => setNotifOpen((o) => !o)}
+                  className="relative inline-flex h-9 cursor-pointer items-center gap-2 border border-transparent px-2 type-body-s text-text hover:bg-hover"
+                >
+                  Alerts <CountBadge value={2} tone="critical" />
+                </button>
+                {notifOpen ? (
+                  <div className="absolute top-full right-0 z-30 mt-2 w-80 border border-rule bg-surface">
+                    <NotificationItem unread tone="critical" module="VMS · Health" title="CAM-KNP-0233 offline for 2 hours" time="09:52" />
+                    <NotificationItem unread tone="caution" module="PGR · SLA" title="38 grievances near breach" time="09:30" />
+                    <NotificationItem module="PT" title="Rebate window opens on the 9th" time="Mon" />
                   </div>
-                </div>
-              }
-            />
-          </aside>
-          <main className="flex flex-col gap-6 bg-surface p-8">
-            <Breadcrumbs items={[{ label: 'Kanpur' }, { label: activeLabel?.section.label ?? '' }, { label: activeLabel?.label ?? '' }]} />
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-4">
-              <div className="flex flex-col gap-1">
-                <span className="type-label text-text-label">{activeLabel?.section.code} · Zone 2</span>
-                <h3 className="type-display-l text-text">
-                  {activeLabel?.label}
-                  <span className="text-text-accent">.</span>
-                </h3>
+                ) : null}
               </div>
-              <Button variant="brand" leading="plus">
-                New record
-              </Button>
+              <span className="mx-1 h-6 w-px bg-border" />
+              <Avatar name="Ayushi Mishra" size="sm" presence="online" />
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <StatFigure size="m" figure="412" label="Open in Zone 2" />
-              <StatFigure size="m" figure="82%" label="Closed within 48 hours" />
-              <StatFigure size="m" figure="7" label="Escalated today" />
-            </div>
-          </main>
+          </header>
+          <div className="grid min-h-[480px] grid-cols-1 md:grid-cols-[240px_1fr]">
+            <aside className="hidden border-r border-border bg-surface-raised md:block">
+              <SideNav
+                sections={navSections}
+                active={active}
+                onSelect={(id) => {
+                  setActive(id)
+                  setMod(navSections.find((s) => s.items.some((i) => i.id === id))?.code?.toLowerCase() ?? mod)
+                }}
+                footer={
+                  <div className="flex items-center gap-3">
+                    <Avatar name="Ayushi Mishra" size="sm" />
+                    <div className="flex flex-col">
+                      <span className="type-body-s font-medium text-text">Ayushi Mishra</span>
+                      <span className="type-caption text-text-muted">Kanpur Nagar Nigam</span>
+                    </div>
+                  </div>
+                }
+              />
+            </aside>
+            <main className="flex flex-col gap-6 bg-surface p-4 sm:p-8">
+              <Breadcrumbs items={[{ label: 'Kanpur' }, { label: activeLabel?.section.label ?? '' }, { label: activeLabel?.label ?? '' }]} />
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-4">
+                <div className="flex flex-col gap-1">
+                  <span className="type-label text-text-label">{activeLabel?.section.code} · Zone 2</span>
+                  <h3 className="type-display-l text-text">
+                    {activeLabel?.label}
+                    <span className="text-text-accent">.</span>
+                  </h3>
+                </div>
+                <Button variant="brand" leading="plus">
+                  New record
+                </Button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <StatFigure size="m" figure="412" label="Open in Zone 2" />
+                <StatFigure size="m" figure="82%" label="Closed within 48 hours" />
+                <StatFigure size="m" figure="7" label="Escalated today" />
+              </div>
+            </main>
+          </div>
         </div>
-      </div>
+      </Specimen>
       <Rules
         items={[
           'The logo slot takes supplied artwork only. Montserrat appears only beside it.',
@@ -331,18 +337,22 @@ function CalendarSection() {
       accent="one month."
       intro="Monday-first square cells. Each event is a 6px square in its module colour; the agenda beside it names every event in words. Today is underlined in the accent."
     >
-      <Calendar events={calendarEvents} />
-      <div className="flex flex-wrap gap-6">
-        {[
-          ['bg-slate', 'PGR · Public Grievance Redressal'],
-          ['bg-rose', 'VMS · Video Management System'],
-          ['bg-sage-deep', 'PT · Property Tax'],
-        ].map(([c, l]) => (
-          <span key={l} className="flex items-center gap-2 type-caption text-text-muted">
-            <span className={`size-1.5 ${c}`} /> {l}
-          </span>
-        ))}
-      </div>
+      <Specimen name="Calendar & event agenda" code="CAL">
+        <div className="flex flex-col gap-6">
+          <Calendar events={calendarEvents} />
+          <div className="flex flex-wrap gap-6 border-t border-border pt-4">
+            {[
+              ['bg-slate', 'PGR · Public Grievance Redressal'],
+              ['bg-rose', 'VMS · Video Management System'],
+              ['bg-sage-deep', 'PT · Property Tax'],
+            ].map(([c, l]) => (
+              <span key={l} className="flex items-center gap-2 type-caption text-text-muted">
+                <span className={`size-1.5 ${c}`} /> {l}
+              </span>
+            ))}
+          </div>
+        </div>
+      </Specimen>
     </Section>
   )
 }
@@ -470,20 +480,22 @@ function StatesSection() {
         accent="the data."
         intro="Skeletons use solid tints with a slow shimmer that matches the final layout. Use them for loads under a few seconds; use a loading state with words for anything longer."
       >
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <SkeletonTable rows={4} />
-          <div className="flex flex-col gap-4 border border-border p-5">
-            <Skeleton className="h-2.5 w-24" />
-            <Skeleton className="h-9 w-32" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-4/5" />
-            <div className="mt-2 grid grid-cols-3 gap-3">
-              <Skeleton className="h-16" />
-              <Skeleton className="h-16" />
-              <Skeleton className="h-16" />
+        <Specimen name="Skeleton table & card loaders" code="SKEL">
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <SkeletonTable rows={4} />
+            <div className="flex flex-col gap-4 border border-border p-5">
+              <Skeleton className="h-2.5 w-24" />
+              <Skeleton className="h-9 w-32" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-4/5" />
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                <Skeleton className="h-16" />
+                <Skeleton className="h-16" />
+                <Skeleton className="h-16" />
+              </div>
             </div>
           </div>
-        </div>
+        </Specimen>
       </Section>
 
       <Section
@@ -633,52 +645,56 @@ function MetricsSection() {
       accent="a source."
       intro="Headline figures are set in solid Space Grotesk over a 1px rule for crisp screen legibility. Dashboard cards show the value, the change in words and colour, a flat bar trend and a source line. Estimates say so."
     >
-      <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 2xl:grid-cols-4">
-        <StatFigure figure="82%" label="PGR complaints closed within 48 hours, up from 60%" />
-        <StatFigure figure="1,240" label="VMS cameras reporting across Kanpur" />
-        <StatFigure figure="84%" label="PT: 42 of 50 sampled properties matched on the ground" />
-        <StatFigure figure="₹4.40 Cr" label="PT collected in the Mohali pilot (estimated)" />
-      </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <MetricCard
-          label="Open grievances"
-          code="PGR"
-          value="412"
-          delta="18 vs last week"
-          deltaDirection="down"
-          goodWhen="down"
-          status="Fewer open"
-          series={[520, 498, 470, 455, 448, 430, 412]}
-          barColour="bg-slate"
-          source="PGR ledger, Zone 2, 7 days"
-        />
-        <MetricCard
-          label="Cameras online"
-          code="VMS"
-          value="97.6"
-          unit="%"
-          delta="0.8 pts today"
-          deltaDirection="down"
-          goodWhen="up"
-          status="3 offline"
-          series={[98.9, 99.1, 98.7, 98.8, 98.4, 98.4, 97.6]}
-          barColour="bg-rose"
-          source="VMS health monitor, live"
-        />
-        <MetricCard
-          label="Demand collected"
-          code="PT"
-          value="₹1.86"
-          unit="Cr"
-          delta="12% vs last quarter"
-          deltaDirection="up"
-          goodWhen="up"
-          status="Ahead of target"
-          series={[0.9, 1.1, 1.2, 1.35, 1.5, 1.7, 1.86]}
-          barColour="bg-sage-deep"
-          source="Mohali treasury, FY 2026"
-        />
-      </div>
+      <Specimen name="Headline stat figures" code="STAT-FIG">
+        <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 2xl:grid-cols-4">
+          <StatFigure figure="82%" label="PGR complaints closed within 48 hours, up from 60%" />
+          <StatFigure figure="1,240" label="VMS cameras reporting across Kanpur" />
+          <StatFigure figure="84%" label="PT: 42 of 50 sampled properties matched on the ground" />
+          <StatFigure figure="₹4.40 Cr" label="PT collected in the Mohali pilot (estimated)" />
+        </div>
+      </Specimen>
+      <Specimen name="Metric dashboard cards" code="MET-CARD">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <MetricCard
+            label="Open grievances"
+            code="PGR"
+            value="412"
+            delta="18 vs last week"
+            deltaDirection="down"
+            goodWhen="down"
+            status="Fewer open"
+            series={[520, 498, 470, 455, 448, 430, 412]}
+            barColour="bg-slate"
+            source="PGR ledger, Zone 2, 7 days"
+          />
+          <MetricCard
+            label="Cameras online"
+            code="VMS"
+            value="97.6"
+            unit="%"
+            delta="0.8 pts today"
+            deltaDirection="down"
+            goodWhen="up"
+            status="3 offline"
+            series={[98.9, 99.1, 98.7, 98.8, 98.4, 98.4, 97.6]}
+            barColour="bg-rose"
+            source="VMS health monitor, live"
+          />
+          <MetricCard
+            label="Demand collected"
+            code="PT"
+            value="₹1.86"
+            unit="Cr"
+            delta="12% vs last quarter"
+            deltaDirection="up"
+            goodWhen="up"
+            status="Ahead of target"
+            series={[0.9, 1.1, 1.2, 1.35, 1.5, 1.7, 1.86]}
+            barColour="bg-sage-deep"
+            source="Mohali treasury, FY 2026"
+          />
+        </div>
+      </Specimen>
       <Specimen name="Bar list" code="CHART-BAR">
         <BarList
           source="PGR ledger, Kanpur, May 2026"

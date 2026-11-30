@@ -1347,37 +1347,791 @@ Motion has three jobs: **Orient** (menus, drawers), **Confirm** (toasts, settled
 - **`SideNav`**: 240px `surface-raised` sidebar with mono section labels, 6px module squares, `CountBadge`, and `bg-text` / `text-surface` active state. Consistent across all 9 projects.
 - **`Breadcrumbs`**: Mono slash-separated place hierarchy (`City / Zone / Ward / Record`).
 
-### Buttons & Actions
-- **`Button`**: Square (`0px`), heights `32 / 40 / 48px`. `primary` (and `brand` CTA) dynamically uses the active project's assigned primary colour (`--project-primary` / `--project-primary-fg`) with automatic contrast; `link` uses `--project-accent`. `secondary` (1px `rule`), `ghost` (borderless), and `critical` (`rose-deep`) stay identical across all 9 projects. Supports `leading`/`trailing` glyphs and `loading` (`StepLoader`).
-- **`IconButton`**: Square icon-only button requiring `label` (`aria-label` + `title`). Shared styling across all projects.
-- **`ButtonGroup`**: Segmented `role="radiogroup"` sharing 1px `rule` borders; active selection uses shared Design System V2 `ink` (`{colors.action}`) / `paper` (`{colors.on-action}`) across all projects.
+## Component Code Implementation Reference (HTML, CSS & React)
 
-### Inputs, Forms & Controls (Consistent Across All Projects)
-- **`Input` & `Textarea`**: Wrapped in `Field` with mono label, required `*` or `(optional)`, format hint, and error state with critical square and fix instructions. Supports `leading` glyph, `prefix` (`+91`, `₹`), and `suffix`.
-- **`Select`**: Searchable, grouped listbox at elevation level 2 with keyboard navigation.
-- **`Checkbox` & `Radio`**: Square 16px controls filling with `brand` (`slate-deep`). Radios use an inset square so circles remain reserved for people.
-- **`Toggle`**: Square switch with explicit `"On"` / `"Off"` state word beside the track.
-- **`Slider`**: Flat track with `brand` fill, 16px square thumb, step marks, and Space Grotesk value readout.
-- **`FileUpload`**: Dashed square dropzone, per-file flat progress bars, and clear size-limit error guidance.
-- **`TextEditor`**: Rich remarks editor using letter/word toolbar buttons (`P, H, B, I, U, S, List, 1. 2., Quote`) instead of generic icons.
+Every component follows the Airawat Brand Guide V2 rules:
+- **0px square corners** everywhere (`radius-0`), with `radius-pill` reserved exclusively for `StageTag` and `radius-round` reserved for `Avatar` (people).
+- **1px borders** (`border` #D6CFC3 on paper / #4A5D72 on ink; `rule` #111111 on paper / #4A5D72 on ink).
+- **Zero drop shadows** (depth achieved through borders, surface elevation, and 12px/60px blueprint grids).
+- **Words before colour** (explicit status word alongside every badge, toggle, and indicator).
+- **Strict 5-colour palette**: `paper`, `ink`, `slate`, `rose`, `sage` and approved tints.
 
-### Feedback, Overlays, Data & States (Shared Colours Across All Projects)
-- **`Badge`, `CountBadge`, `Tag`**: Square badges with 6px status squares; removable filter tags and selectable toggle tags using shared Design System V2 `ink` (`{colors.action}`) / `paper` (`{colors.on-action}`) styling across all projects.
-- **`Avatar` & `AvatarGroup`**: The only circles (`xs` 24px to `xl` 80px), greyscale photos with 2px `paper` ring, square presence indicator.
-- **`Tabs` & `TabPanel`**: `line`, `boxed`, and `vertical` variants with roving tabindex arrow navigation using shared Design System V2 `ink` (`{colors.action}`) active indicators across all projects.
-- **`Alert`, `Banner`, `ToastProvider`, `NotificationItem`**: Blueprint-framed inline alerts (`Notice`, `Resolved`, `Caution`, `Critical` with WCAG AAA `on-critical` foreground on dark), full-width banners, and **middle-top** (`top-center`) ink-gradient toasts with automatic browser `offline` / `online` network detection, persistent mode for connectivity loss or critical errors, and 5s auto-dismiss for add/delete/save actions.
-- **`EmptyState`, `WhitespaceMotif`, `Skeleton`, `ErrorState`, `OfflineState`, `Loading`**: Structured no-data and open-whitespace states paired with the five Airawat Brand Guide hairline heritage motifs (`vastu` for general empty states, `jaali` for VMS/sensing, `baoli` / `baoli-colour` for digital twins and errors, `kolam` for network/offline, `stambha` for platform/onboarding). One motif per open whitespace panel, never behind running text.
-- **`Modal` & `Drawer`**: Portal overlays at elevation level 3 with `useFocusTrap`, Escape dismiss, header strip with record code, and scroll lock.
-- **`Dropdown` & `CommandMenu`**: Level 2 action menu and `Ctrl/Cmd + K` global command palette.
-- **`Accordion`**: 1px rule rows with square plus/minus toggle and smooth height reveal.
-- **`DataTable`, `Pagination`, `DescriptionList`**: Sortable, selectable tables (44px min rows, sticky bulk bar, row click opens `Drawer`), square mono pagination, and key/value record sheets.
-- **`Calendar`, `DatePicker`, `DateRangePicker`**: Monday-start square grids with 6px module event squares and `DD Mon YYYY` formatting.
-- **`MetricCard`, `ActivityFeed`, `LiveIndicator`**: Sourced KPI tiles with flat sparklines, decision-trail feeds, and pulsing-square live status.
-- **`AirawatMap` (`src/ds/AirawatMap.tsx`)**: Shared interactive Leaflet geographic map used across all nine Airawat products. Renders keyless Esri World Street Map (toned to Paper Light and Ink Dark themes with full street-level detail up to zoom 18) plus a **Street / Satellite** view switch (Esri World Imagery + Boundaries & Places in true colour per Brand Guide V2), animated expanding pulse rings on live detection locations and affected-area zones, viewport-clamped `0px` data tooltips (status word, code, title, area, key metric, telemetry details, coordinates, timestamp), a top toolbar composite `SearchInput` (with live dropdown and `flyTo` selection), status filter chips, and square zoom/fit/zone controls.
-- **`ProgressBar`, `SegmentedProgress`, `Stepper`, `ProgressRing`**: Flat square-ended progress bars and numbered workflow steppers.
-- **`EmptyState`, `Skeleton`, `ErrorState`, `OfflineState`, `Loading`**: Structured states paired with their semantic heritage motifs (Vastu, Baoli, Kolam).
+---
 
-### Shared Geographic Map (`AirawatMap`, `src/ds/AirawatMap.tsx`)
+### 1. Button, IconButton & ButtonGroup
+
+Primary buttons dynamically use the project's assigned primary colour (`--project-primary` / `--project-primary-fg`), while secondary (1px `rule`), ghost (borderless), critical (`rose-deep`), and icon buttons remain shared across all 9 projects.
+
+#### React (TSX)
+```tsx
+import { Button, IconButton, ButtonGroup } from '@/ds'
+import { useState } from 'react'
+
+export function ButtonExamples() {
+  const [view, setView] = useState<'grid' | 'list'>('grid')
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {/* Primary adapts to the application's project theme */}
+      <Button variant="primary" size="md">Primary action</Button>
+      <Button variant="secondary" size="md">Secondary action</Button>
+      <Button variant="ghost" size="md">Ghost action</Button>
+      <Button variant="critical" size="md">Critical action</Button>
+      <Button variant="link" size="md">Link action</Button>
+      <Button variant="primary" size="md" loading>Processing</Button>
+      
+      {/* Icon button (aria-label and title mandatory) */}
+      <IconButton icon="search" label="Search records" size="md" />
+      <IconButton icon="filter" label="Filter items" size="md" active />
+      
+      {/* Segmented radio group */}
+      <ButtonGroup
+        label="View selection"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'grid', label: 'Grid' },
+          { value: 'list', label: 'List' },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Primary Button (Adapts to Project Primary Colour) -->
+<button type="button" class="inline-flex h-10 items-center justify-center gap-2 border border-project-primary bg-project-primary px-4 type-body-s font-medium text-project-primary-fg hover:bg-project-primary-hover active:bg-project-primary-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer transition-colors">
+  Primary action
+</button>
+
+<!-- Secondary Button (1px Rule Border) -->
+<button type="button" class="inline-flex h-10 items-center justify-center gap-2 border border-rule bg-transparent px-4 type-body-s font-medium text-text hover:bg-hover active:bg-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer transition-colors">
+  Secondary action
+</button>
+
+<!-- Critical Button (Rose-Deep) -->
+<button type="button" class="inline-flex h-10 items-center justify-center gap-2 border border-critical bg-critical px-4 type-body-s font-medium text-on-critical hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer transition-colors">
+  Critical action
+</button>
+
+<!-- Icon Button -->
+<button type="button" aria-label="Search records" title="Search records" class="inline-flex size-10 items-center justify-center border border-rule bg-transparent text-text hover:bg-hover active:bg-selected cursor-pointer">
+  <svg class="size-4" viewBox="0 0 16 16" fill="currentColor"><!-- Glyph --></svg>
+</button>
+
+<!-- Button Group -->
+<div role="radiogroup" aria-label="View selection" class="inline-flex border border-rule">
+  <button type="button" aria-checked="true" class="cursor-pointer bg-text px-3 py-1.5 type-caption font-medium text-surface">Grid</button>
+  <button type="button" aria-checked="false" class="cursor-pointer border-l border-border bg-surface px-3 py-1.5 type-caption text-text hover:bg-hover">List</button>
+</div>
+```
+
+#### Component CSS
+```css
+.btn-primary {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 0;
+  border: 1px solid var(--project-primary);
+  background-color: var(--project-primary);
+  color: var(--project-primary-fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.btn-primary:hover {
+  background-color: var(--project-primary-hover);
+  color: var(--project-primary-hover-fg);
+}
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+```
+
+---
+
+### 2. Form Inputs, Search & Textarea
+
+Inputs are wrapped in `Field` with uppercase mono labels, optional format hints, and plain-language error guidance with a 6px critical square. Search inputs strictly use `:focus-within` on the outer wrapper so inner `<input>` elements never render a nested double border.
+
+#### React (TSX)
+```tsx
+import { Input, SearchInput, Textarea } from '@/ds'
+import { useState } from 'react'
+
+export function FormExample() {
+  const [query, setQuery] = useState('')
+  const [desc, setDesc] = useState('')
+  return (
+    <div className="flex flex-col gap-5 max-w-md">
+      {/* Composite Search Bar (outer focus ring, no inner box) */}
+      <SearchInput
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onClear={() => setQuery('')}
+        placeholder="Search grievances, cameras, or properties"
+      />
+
+      <Input label="Complainant name" placeholder="Full name" required />
+      <Input label="Mobile number" prefix="+91" placeholder="98390 00000" hint="SMS updates sent on SLA escalation" />
+      <Input label="Annual rental value" prefix="₹" suffix="per year" placeholder="0" />
+      
+      <Textarea
+        label="Problem description"
+        value={desc}
+        onChange={(e) => setDesc(e.target.value)}
+        maxLength={280}
+        placeholder="Say what, where, and since when."
+        hint="Avoid personal Aadhaar or banking details."
+      />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Composite Search Input (Single Outer Focus Ring) -->
+<div data-search-field class="flex h-10 w-full items-center border border-border-strong bg-surface text-text hover:border-rule focus-within:border-rule focus-within:outline-2 focus-within:outline-offset-[-1px] focus-within:outline-focus">
+  <span class="flex shrink-0 items-center pl-3 text-text-muted">🔍</span>
+  <input type="search" placeholder="Search..." class="h-full min-w-0 flex-1 border-0 bg-transparent px-2.5 type-body text-text placeholder:text-text-muted outline-none focus:outline-none focus-visible:outline-none" />
+</div>
+
+<!-- Standard Input with Field Wrapper -->
+<div class="flex flex-col gap-1.5">
+  <label for="name" class="type-label text-text-label">
+    Complainant name <span class="text-text-accent">*</span>
+  </label>
+  <input id="name" type="text" placeholder="Full name" class="h-10 w-full border border-border-strong bg-surface px-3 type-body text-text placeholder:text-text-muted hover:border-rule focus:outline-2 focus:outline-offset-[-1px] focus:outline-focus" />
+  <p class="type-body-s text-text-muted">Enter full legal name as per municipal record.</p>
+</div>
+
+<!-- Textarea with Character Counter -->
+<div class="flex flex-col gap-1.5">
+  <div class="flex items-baseline justify-between gap-2">
+    <label for="desc" class="type-label text-text-label">Problem description</label>
+    <span class="type-caption text-text-muted">0 / 280</span>
+  </div>
+  <textarea id="desc" maxlength="280" rows="3" placeholder="Say what, where, and since when." class="min-h-24 w-full border border-border-strong bg-surface p-3 type-body text-text placeholder:text-text-muted hover:border-rule focus:outline-2 focus:outline-offset-[-1px] focus:outline-focus"></textarea>
+</div>
+```
+
+#### Component CSS
+```css
+input, textarea {
+  border-radius: 0;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+input:hover, textarea:hover { border-color: var(--color-rule); }
+input:focus, textarea:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+/* Rule 6: Composite search focus suppression on inner input */
+[data-search-field] input:focus,
+[data-search-field] input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+```
+
+---
+
+### 3. Select & Dropdown
+
+Listbox selects at elevation level 2 with search filtering, keyboard roving focus, and grouping.
+
+#### React (TSX)
+```tsx
+import { Select, Dropdown } from '@/ds'
+import { useState } from 'react'
+
+export function SelectExamples() {
+  const [ward, setWard] = useState('w12')
+  return (
+    <div className="flex flex-col gap-4 max-w-xs">
+      <Select
+        label="Municipal Ward"
+        value={ward}
+        onChange={setWard}
+        searchable
+        options={[
+          { value: 'w04', label: 'Ward 04 · Swaroop Nagar' },
+          { value: 'w08', label: 'Ward 08 · Civil Lines' },
+          { value: 'w12', label: 'Ward 12 · Mall Road' },
+          { value: 'w15', label: 'Ward 15 · Kakadeo' },
+        ]}
+      />
+      <Dropdown
+        label="Actions"
+        items={[
+          { label: 'Export PDF report', onSelect: () => {} },
+          { label: 'Reassign officer', onSelect: () => {} },
+          { label: 'Mark resolved', tone: 'success', onSelect: () => {} },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<div class="flex flex-col gap-1.5">
+  <label class="type-label text-text-label">Municipal Ward</label>
+  <button type="button" aria-haspopup="listbox" class="flex h-10 w-full items-center justify-between border border-border-strong bg-surface px-3 type-body text-text hover:border-rule focus-visible:outline-2 focus-visible:outline-focus cursor-pointer">
+    <span>Ward 12 · Mall Road</span>
+    <span class="text-text-muted">▼</span>
+  </button>
+</div>
+```
+
+#### Component CSS
+```css
+.select-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin-top: 4px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  border-radius: 0;
+}
+```
+
+---
+
+### 4. Checkbox, Radio, Toggle & Slider
+
+Selection controls are strictly square (`0px`). Radios use an inset square pip so circles remain reserved exclusively for human avatars. Toggles display an explicit `"On"` / `"Off"` word.
+
+#### React (TSX)
+```tsx
+import { Checkbox, Radio, Toggle, Slider } from '@/ds'
+import { useState } from 'react'
+
+export function SelectionControls() {
+  const [sms, setSms] = useState(true)
+  const [priority, setPriority] = useState('high')
+  const [stream, setStream] = useState(true)
+  const [threshold, setThreshold] = useState(85)
+  return (
+    <div className="flex flex-col gap-5 max-w-md">
+      <Checkbox label="Send SMS notifications on SLA breach" checked={sms} onChange={setSms} />
+      
+      <div className="flex gap-4">
+        <Radio name="p" value="high" label="High priority" checked={priority === 'high'} onChange={() => setPriority('high')} />
+        <Radio name="p" value="medium" label="Medium" checked={priority === 'medium'} onChange={() => setPriority('medium')} />
+      </div>
+
+      <Toggle label="Live camera inference stream" checked={stream} onChange={setStream} />
+      
+      <Slider
+        label="Detection threshold"
+        value={threshold}
+        min={50}
+        max={100}
+        step={5}
+        onChange={setThreshold}
+        valueFormat={(v) => `${v}%`}
+      />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Square Checkbox -->
+<label class="flex items-start gap-3 cursor-pointer">
+  <span class="relative mt-0.5 inline-flex size-[18px] shrink-0 border border-rule bg-surface">
+    <input type="checkbox" checked class="sr-only" />
+    <span class="absolute inset-0 bg-brand text-on-brand flex items-center justify-center font-bold">✓</span>
+  </span>
+  <span class="type-body text-text">Send SMS notifications</span>
+</label>
+
+<!-- Square Radio (Square inner pip) -->
+<label class="flex items-start gap-3 cursor-pointer">
+  <span class="relative mt-0.5 inline-flex size-[18px] shrink-0 border border-rule bg-surface items-center justify-center">
+    <span class="size-2 bg-brand"></span>
+  </span>
+  <span class="type-body text-text">High priority</span>
+</label>
+
+<!-- Square Toggle Switch (Always shows On/Off word) -->
+<div class="flex items-center justify-between gap-4">
+  <span class="type-body text-text">Live inference stream</span>
+  <button type="button" role="switch" aria-checked="true" class="flex items-center gap-2 cursor-pointer">
+    <span class="relative inline-flex h-6 w-11 border border-rule bg-brand">
+      <span class="size-5 bg-on-brand translate-x-5 transition-transform"></span>
+    </span>
+    <span class="type-label font-mono text-text">On</span>
+  </button>
+</div>
+```
+
+#### Component CSS
+```css
+.checkbox-square, .radio-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+}
+.toggle-track {
+  width: 44px;
+  height: 24px;
+  border-radius: 0;
+  border: 1px solid var(--color-rule);
+}
+.toggle-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+}
+```
+
+---
+
+### 5. Badges, Tags, CountBadge & StageTag
+
+Square badges with 6px status squares. Words always accompany colour. `StageTag` is the single exclusive pill exception in the design system.
+
+#### React (TSX)
+```tsx
+import { Badge, CountBadge, Tag, StageTag } from '@/ds'
+
+export function BadgeExamples() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Badge tone="info" label="Notice" />
+      <Badge tone="caution" label="Caution" />
+      <Badge tone="critical" label="Critical" />
+      <Badge tone="resolved" label="Resolved" />
+      <CountBadge count={24} />
+      <Tag label="Ward 04" onRemove={() => {}} />
+      <StageTag stage="live" />
+      <StageTag stage="pilot" />
+      <StageTag stage="prototype" />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Status Badge with 6px Square -->
+<span class="inline-flex items-center gap-1.5 border border-border bg-surface px-2 py-0.5 type-label text-text">
+  <span class="size-1.5 bg-critical"></span> Critical
+</span>
+
+<!-- Count Badge -->
+<span class="inline-flex h-5 min-w-5 items-center justify-center bg-action px-1 font-mono text-[11px] font-medium text-on-action">24</span>
+
+<!-- Removable Tag -->
+<span class="inline-flex items-center gap-1.5 border border-border bg-surface px-2 py-0.5 type-body-s text-text">
+  Ward 04
+  <button type="button" aria-label="Remove tag" class="cursor-pointer text-text-muted hover:text-text">✕</button>
+</span>
+
+<!-- StageTag (Single Pill Exception in Entire System) -->
+<span class="inline-flex items-center rounded-full border border-stage-live px-2.5 py-0.5 type-label text-stage-live">LIVE</span>
+```
+
+#### Component CSS
+```css
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+}
+.stage-tag-pill {
+  border-radius: 9999px; /* Pill exception */
+  border: 1px solid var(--color-stage-live);
+  color: var(--color-stage-live);
+}
+```
+
+---
+
+### 6. Avatar & AvatarGroup
+
+Avatars are the only circular elements in the entire design system, reserved exclusively for human beings. Greyscale portrait with a 2px `paper` ring. Without a photo, initials sit in `slate-deep` on `paper`.
+
+#### React (TSX)
+```tsx
+import { Avatar, AvatarGroup } from '@/ds'
+
+export function AvatarExamples() {
+  return (
+    <div className="flex items-center gap-4">
+      <Avatar name="Ayushi Mishra" size="md" presence="online" />
+      <Avatar name="Ravi Shukla" size="md" presence="away" />
+      <AvatarGroup
+        avatars={[
+          { name: 'Ayushi Mishra' },
+          { name: 'Ravi Shukla' },
+          { name: 'Neha Verma' },
+          { name: 'Sachchida Nand' },
+        ]}
+        max={3}
+      />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<div class="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-paper bg-surface-raised font-display font-medium text-slate-deep">
+  <span>AM</span>
+  <!-- Square presence indicator (squares for system state) -->
+  <span class="absolute right-0 bottom-0 size-2.5 border-2 border-paper bg-success"></span>
+</div>
+```
+
+---
+
+### 7. Tabs (Line, Boxed & Vertical)
+
+Roving tabindex keyboard navigation with `0px` borders. Active indicators use shared Design System V2 `ink` (`{colors.action}`).
+
+#### React (TSX)
+```tsx
+import { Tabs, TabPanel } from '@/ds'
+import { useState } from 'react'
+
+export function TabsExample() {
+  const [tab, setTab] = useState('summary')
+  return (
+    <div>
+      <Tabs
+        active={tab}
+        onChange={setTab}
+        variant="line"
+        items={[
+          { id: 'summary', label: 'Summary' },
+          { id: 'timeline', label: 'Timeline' },
+          { id: 'evidence', label: 'Evidence (4)' },
+        ]}
+      />
+      <TabPanel active={tab === 'summary'}>
+        <div className="mt-4 p-4 border border-border bg-surface type-body text-text">
+          Ward overview and SLA resolution timeline.
+        </div>
+      </TabPanel>
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<div role="tablist" class="flex border-b border-border">
+  <button role="tab" aria-selected="true" class="border-b-2 border-text px-4 py-2.5 type-body-s font-medium text-text cursor-pointer">Summary</button>
+  <button role="tab" aria-selected="false" class="border-b-2 border-transparent px-4 py-2.5 type-body-s text-text-muted hover:text-text cursor-pointer">Timeline</button>
+  <button role="tab" aria-selected="false" class="border-b-2 border-transparent px-4 py-2.5 type-body-s text-text-muted hover:text-text cursor-pointer">Evidence (4)</button>
+</div>
+```
+
+---
+
+### 8. Alerts, Banners & Middle-Top Toasts
+
+Alerts feature a blueprint-style header strip. Toasts appear at the **middle-top** (`top-4 left-1/2 -translate-x-1/2`) with automatic network offline/online detection and persistent error modes.
+
+#### React (TSX)
+```tsx
+import { Alert, Banner, ToastProvider, useToast, Button } from '@/ds'
+
+export function FeedbackDemo() {
+  const { toast } = useToast()
+  return (
+    <div className="flex flex-col gap-4 max-w-lg">
+      <Alert tone="critical" title="SLA breach warning">
+        Three sewer overflow complaints in Ward 12 are approaching the 24-hour SLA threshold.
+      </Alert>
+      
+      <Banner tone="info" message="Kanpur GIS spatial layer updated to 2026 Q2 baseline." />
+      
+      <Button
+        variant="secondary"
+        onClick={() => toast({ tone: 'info', message: 'Data saved to Kanpur Nagar Nigam database' })}
+      >
+        Trigger Middle-Top Toast
+      </Button>
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Inline Alert with Header Strip -->
+<div role="alert" class="border border-rule bg-surface text-text">
+  <div class="flex items-center gap-2 border-b border-border bg-critical-tint px-4 py-2 type-label text-critical">
+    <span class="size-1.5 bg-critical"></span> CRITICAL WARNING
+  </div>
+  <div class="p-4 type-body-s text-text">
+    Three sewer overflow complaints are approaching the SLA threshold.
+  </div>
+</div>
+
+<!-- Middle-Top Toast Container -->
+<div class="fixed top-4 left-1/2 z-[9999] -translate-x-1/2 border border-rule bg-surface px-4 py-3 text-text shadow-none animate-toast-top flex items-center gap-3">
+  <span class="size-2 bg-info"></span>
+  <span class="type-body-s font-medium">Record updated successfully.</span>
+</div>
+```
+
+---
+
+### 9. Overlays (Modal & Drawer)
+
+Elevation level 3 with `useFocusTrap`, Escape dismiss, scroll lock, and header strip with reference record code. Zero drop shadows.
+
+#### React (TSX)
+```tsx
+import { Modal, Drawer, Button } from '@/ds'
+import { useState } from 'react'
+
+export function OverlayExamples() {
+  const [modalOpen, setModalOpen] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  return (
+    <div className="flex gap-3">
+      <Button variant="secondary" onClick={() => setModalOpen(true)}>Open Modal</Button>
+      <Button variant="secondary" onClick={() => setDrawerOpen(true)}>Open Drawer</Button>
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Escalate grievance to Zone 2 Commissioner"
+        recordCode="PGR-REC-4091"
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => setModalOpen(false)}>Confirm escalation</Button>
+          </>
+        }
+      >
+        <p className="type-body text-text">Complaint has remained open for over 48 hours without field crew dispatch.</p>
+      </Modal>
+
+      <Drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="Parcel Assessment"
+        recordCode="KNP-PID-418310"
+      >
+        <p className="type-body text-text">Ward 15 · Kakadeo commercial strip.</p>
+      </Drawer>
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Modal Window -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4">
+  <div role="dialog" aria-modal="true" class="w-full max-w-lg border border-rule bg-surface">
+    <div class="flex items-center justify-between border-b border-border bg-surface-raised px-6 py-3">
+      <h3 class="type-heading font-medium text-text">Escalate grievance</h3>
+      <span class="type-label text-text-muted">PGR-REC-4091</span>
+    </div>
+    <div class="p-6 type-body text-text">Complaint open over 48 hours.</div>
+    <div class="flex items-center justify-end gap-3 border-t border-border bg-surface-raised px-6 py-3">
+      <button class="btn-secondary">Cancel</button>
+      <button class="btn-primary">Confirm escalation</button>
+    </div>
+  </div>
+</div>
+```
+
+---
+
+### 10. Data Table & Pagination
+
+Sortable, selectable 44px min-height rows with sticky bulk action bar and square pagination.
+
+#### React (TSX)
+```tsx
+import { DataTable, Pagination, Badge } from '@/ds'
+import { useState } from 'react'
+
+export function TableExample() {
+  const [page, setPage] = useState(1)
+  const columns = [
+    { key: 'id', header: 'GRIEVANCE ID', width: '130px' },
+    { key: 'ward', header: 'WARD / LOCALITY' },
+    { key: 'status', header: 'STATUS', render: (row: any) => <Badge tone={row.tone} label={row.status} /> },
+    { key: 'sla', header: 'SLA REMAINING' },
+  ]
+  const data = [
+    { id: 'PGR-4101', ward: 'Ward 04 · Swaroop Nagar', status: 'Notice', tone: 'info', sla: '14h 20m' },
+    { id: 'PGR-4102', ward: 'Ward 12 · Mall Road', status: 'Critical', tone: 'critical', sla: '2h 15m' },
+  ]
+  return (
+    <div className="flex flex-col gap-3">
+      <DataTable columns={columns} data={data} rowKey="id" onRowClick={(row) => console.log(row)} />
+      <Pagination page={page} totalPages={8} onChange={setPage} />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<div class="overflow-x-auto border border-border">
+  <table class="w-full text-left type-body-s">
+    <thead class="border-b border-rule bg-surface-raised type-label text-text-label">
+      <tr>
+        <th class="px-4 py-3">GRIEVANCE ID</th>
+        <th class="px-4 py-3">WARD / LOCALITY</th>
+        <th class="px-4 py-3">STATUS</th>
+        <th class="px-4 py-3">SLA REMAINING</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border bg-surface">
+      <tr class="hover:bg-hover cursor-pointer">
+        <td class="px-4 py-3 font-mono text-[12px]">PGR-4101</td>
+        <td class="px-4 py-3">Ward 04 · Swaroop Nagar</td>
+        <td class="px-4 py-3"><span class="badge">Notice</span></td>
+        <td class="px-4 py-3 tabular-nums">14h 20m</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+---
+
+### 11. Metrics, Figures & Live Indicators
+
+Sourced figures use solid fills (`text-figure`, `tabular-nums`, no stroke). Live indicators feature a 6px pulsing square and uppercase label.
+
+#### React (TSX)
+```tsx
+import { MetricCard, StatFigure, LiveIndicator } from '@/ds'
+
+export function MetricExamples() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <MetricCard
+        label="SLA compliance rate"
+        code="PGR-MET-01"
+        value="82.4%"
+        delta="+4.1% vs last month"
+        source="Kanpur Nagar Nigam ledger, May 2026"
+      />
+      <div className="border border-border p-4 bg-surface">
+        <StatFigure figure="₹4.40 Cr" label="Revenue unlocked through GIS detection" />
+      </div>
+      <div className="border border-border p-4 bg-surface flex items-center justify-between">
+        <LiveIndicator live={true} label="Edge AI stream active" />
+        <span className="type-caption text-text-muted">1,240 cams</span>
+      </div>
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Metric Card with Header Strip -->
+<div class="border border-border bg-surface">
+  <div class="flex items-center justify-between border-b border-border bg-surface-raised px-4 py-2">
+    <span class="type-label text-text-label">SLA COMPLIANCE</span>
+    <span class="type-label text-text-muted">PGR-MET-01</span>
+  </div>
+  <div class="p-4">
+    <span class="type-figure-l font-display font-semibold tabular-nums text-figure">82.4%</span>
+    <p class="mt-1 type-caption text-text-muted">Kanpur Nagar Nigam ledger, May 2026</p>
+  </div>
+</div>
+```
+
+---
+
+### 12. Navigation & Shell
+
+TopNav (56px), SideNav (240px with 6px status squares), Breadcrumbs, and Montserrat product lockup (`AIRAWAT OS`).
+
+#### React (TSX)
+```tsx
+import { TopNav, SideNav, Breadcrumbs, ProductLockup } from '@/ds'
+
+export function ShellExamples() {
+  return (
+    <div className="flex flex-col gap-4">
+      <ProductLockup product="PUBLIC GRIEVANCE REDRESSAL" />
+      
+      <TopNav
+        items={[
+          { id: 'dashboard', label: 'Dashboard', active: true },
+          { id: 'grievances', label: 'Grievances' },
+          { id: 'cameras', label: 'Edge Cameras' },
+        ]}
+      />
+      
+      <Breadcrumbs
+        items={[
+          { label: 'Kanpur', href: '#' },
+          { label: 'Zone 2', href: '#' },
+          { label: 'Ward 12', href: '#' },
+          { label: 'PGR-4102' },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+#### Semantic HTML + Tailwind
+```html
+<!-- Product Lockup (Montserrat 700 exclusively beside logo) -->
+<div class="inline-flex items-center gap-3">
+  <span class="type-label font-bold text-text">AIRAWAT</span>
+  <span class="h-4 w-px bg-border-strong"></span>
+  <span class="font-display font-bold text-[14px] tracking-wide text-text">PGR · KANPUR</span>
+</div>
+
+<!-- Top Nav Bar -->
+<nav class="flex h-14 w-full items-center border-b border-border bg-surface px-6">
+  <div class="flex items-center gap-6">
+    <a href="#" class="border-b-2 border-text py-4 type-body-s font-medium text-text">Dashboard</a>
+    <a href="#" class="border-b-2 border-transparent py-4 type-body-s text-text-muted hover:text-text">Grievances</a>
+  </div>
+</nav>
+```
+
+---
+
+### 13. Shared Geographic Map (`AirawatMap`, `src/ds/AirawatMap.tsx`)
 
 One shared interactive geographic map built on Leaflet for all nine Airawat products (PGR, VMS, Property Tax, Expenditure, Air Quality, Floods, Bridges & Infrastructure, Waste, Energy, Water). It adapts automatically to Paper (Light) and Ink (Dark) themes, includes a **Street / Satellite** view switch, animates live detections with a radar pulse ring at the exact location or area zone, shows viewport-clamped data tooltips, and provides a top-bar composite search input.
 

@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:package": "vite build --config packages/ar-ui-components/vite.config.ts && tsc --project packages/ar-ui-components/tsconfig.build.json",
+    "build:example": "vite build --config examples/react-app/vite.config.ts && tsc --project examples/react-app/tsconfig.json",
+    "build:all": "npm run build:package && npm run build:example && npm run build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "format": "oxfmt"
   },
   "dependencies": {

@@ -254,27 +254,29 @@ export function MapSection() {
       accent="to real streets."
       intro="One shared interactive geographic map for every Airawat product. Keyless OpenStreetMap tiles are toned to match the warm paper and dark ink themes, with animated pulse rings on live detection locations, square data tooltips, affected-area zones and an integrated search bar."
     >
-      <ChartFrame
-        label="Kanpur live operations map · multi-product detections"
-        code="VIZ-MAP"
-        status="Live detections"
-        actions={
-          <ButtonGroup
-            label="Map surface theme"
-            size="sm"
-            value={mapTheme}
-            onChange={setMapTheme}
-            options={[
-              { value: 'auto', label: 'Match page' },
-              { value: 'paper', label: 'Paper' },
-              { value: 'ink', label: 'Ink' },
-            ]}
-          />
-        }
-        source="OpenStreetMap contributors · live detection tags and readings are illustrative"
-      >
-        <AirawatMap theme={mapTheme === 'auto' ? undefined : mapTheme} />
-      </ChartFrame>
+      <Specimen name="Live geographic operations map" code="MAP" bodyClass="p-0!">
+        <ChartFrame
+          label="Kanpur live operations map · multi-product detections"
+          code="VIZ-MAP"
+          status="Live detections"
+          actions={
+            <ButtonGroup
+              label="Map surface theme"
+              size="sm"
+              value={mapTheme}
+              onChange={setMapTheme}
+              options={[
+                { value: 'auto', label: 'Match page' },
+                { value: 'paper', label: 'Paper' },
+                { value: 'ink', label: 'Ink' },
+              ]}
+            />
+          }
+          source="OpenStreetMap contributors · live detection tags and readings are illustrative"
+        >
+          <AirawatMap theme={mapTheme === 'auto' ? undefined : mapTheme} />
+        </ChartFrame>
+      </Specimen>
 
       <Rules
         title="Map rules"

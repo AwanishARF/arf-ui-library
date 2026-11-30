@@ -1,5 +1,11 @@
 export const toc = [
   {
+    group: 'Package & Installation',
+    items: [
+      ['installation', 'Installation & Getting Started'],
+    ],
+  },
+  {
     group: 'Foundation',
     items: [
       ['colours', 'Colours'],
