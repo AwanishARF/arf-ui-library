@@ -20,6 +20,8 @@ const paths = {
   more: 'M3.5 8h.01M8 8h.01M12.5 8h.01',
   calendar: 'M2.5 4h11v9.5h-11zM2.5 7h11M5.5 2.5v3M10.5 2.5v3',
   download: 'M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10',
+  refresh: 'M13 8a5 5 0 11-1.4-3.5M13 2.5v2.5h-2.5',
+  filter: 'M2.5 3.5h11l-4 4.8v4.2l-3-1.5V8.3l-4-4.8z',
 } as const
 
 export type GlyphName = keyof typeof paths

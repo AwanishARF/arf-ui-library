@@ -166,24 +166,25 @@ function ButtonsSection() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Specimen name="Variants" code="BTN">
           <div className="flex flex-wrap gap-3">
-            <Button>Assign grievance</Button>
-            <Button variant="brand">Close with proof</Button>
-            <Button variant="secondary">Export CSV</Button>
-            <Button variant="ghost">Cancel</Button>
-            <Button variant="critical">Reject claim</Button>
-            <Button variant="link">View audit trail</Button>
+            <Button leading="plus">Assign grievance</Button>
+            <Button variant="brand" leading="check">Close with proof</Button>
+            <Button variant="secondary" leading="download">Export CSV</Button>
+            <Button variant="ghost" leading="close">Cancel</Button>
+            <Button variant="critical" leading="close">Reject claim</Button>
+            <Button variant="link" trailing="arrow-right">View audit trail</Button>
           </div>
         </Specimen>
         <Specimen name="Sizes and states" code="BTN-SIZE">
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="sm">Small</Button>
-            <Button size="md">Medium</Button>
+            <Button size="sm" leading="plus">Small</Button>
+            <Button size="md" trailing="arrow-right">Medium</Button>
             <Button size="lg" trailing="arrow-right">
               Large
             </Button>
-            <Button disabled>Disabled</Button>
+            <Button disabled leading="check">Disabled</Button>
             <Button
               variant="secondary"
+              leading="refresh"
               loading={loading}
               onClick={() => {
                 setLoading(true)
@@ -242,7 +243,7 @@ function ButtonsSection() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Button trailing="arrow-right">Submit {theme.name.toLowerCase()} record</Button>
-              <Button variant="secondary" className="bg-surface text-text">
+              <Button variant="secondary" leading="download" className="bg-surface text-text">
                 Download report
               </Button>
             </div>
@@ -250,10 +251,10 @@ function ButtonsSection() {
         </Specimen>
         <Specimen name="On dark grounds" code="BTN · INK" dark className="lg:col-span-2">
           <div className="flex flex-wrap gap-3">
-            <Button>Open live wall</Button>
-            <Button variant="brand">Acknowledge alert</Button>
-            <Button variant="secondary">Export clip</Button>
-            <Button variant="ghost">Dismiss</Button>
+            <Button trailing="arrow-right">Open live wall</Button>
+            <Button variant="brand" leading="check">Acknowledge alert</Button>
+            <Button variant="secondary" leading="download">Export clip</Button>
+            <Button variant="ghost" leading="close">Dismiss</Button>
           </div>
         </Specimen>
       </div>
@@ -267,14 +268,17 @@ function CheckboxSection() {
   const allOn = all.every(Boolean)
   const some = all.some(Boolean) && !allOn
   const [route, setRoute] = useState('zonal')
+  const [filledChoice, setFilledChoice] = useState('auto')
+  const [cardChoice, setCardChoice] = useState('sms')
+  const [sizeChoice, setSizeChoice] = useState('md')
   return (
     <Section
       id="checkbox"
       group="Base components"
-      title="Checkbox"
+      title="Checkbox & radio"
       headline="Square marks for"
       accent="square decisions."
-      intro="Checkboxes fill with slate-deep when checked. Radios stay square with an inset square, so the circle remains reserved for people."
+      intro="Checkboxes fill with slate-deep when checked. Radios sit as a circular indicator inside a light-stroked square frame, available in default, filled and card variants."
     >
       <div className="grid gap-6 lg:grid-cols-3">
         <Specimen name="Closure proof" code="PGR · CHK">
@@ -292,7 +296,7 @@ function CheckboxSection() {
             </div>
           </div>
         </Specimen>
-        <Specimen name="States" code="CHK-STATE">
+        <Specimen name="Checkbox states" code="CHK-STATE">
           <div className="flex flex-col gap-4">
             <Checkbox label="Unchecked" checked={false} onChange={() => {}} />
             <Checkbox label="Checked" checked onChange={() => {}} />
@@ -313,6 +317,41 @@ function CheckboxSection() {
             <Radio name="route" value="x" label="Ward councillor" description="Not available for this category" disabled checked={false} onChange={() => {}} />
           </div>
         </Specimen>
+
+        <Specimen name="Radio · filled variant" code="RAD-FILLED">
+          <div className="flex flex-col gap-4">
+            {[
+              ['auto', 'Auto-assign by ward', 'Routes directly to active field officer'],
+              ['manual', 'Manual triage queue', 'Supervisor assigns during morning shift'],
+              ['priority', 'Immediate escalation', 'Notifies zonal commissioner'],
+            ].map(([v, l, d]) => (
+              <Radio key={v} variant="filled" name="dispatch" value={v} label={l} description={d} checked={filledChoice === v} onChange={setFilledChoice} />
+            ))}
+            <Radio variant="filled" name="dispatch" value="locked" label="Locked policy" disabled checked onChange={() => {}} />
+          </div>
+        </Specimen>
+
+        <Specimen name="Radio · card variant" code="RAD-CARD">
+          <div className="flex flex-col gap-2.5">
+            {[
+              ['sms', 'SMS + IVR alert', 'Standard citizen closure notification'],
+              ['whatsapp', 'WhatsApp template', 'Includes geo-tagged after photo'],
+              ['portal', 'Portal update only', 'Silent update without outbound message'],
+            ].map(([v, l, d]) => (
+              <Radio key={v} variant="card" name="channel" value={v} label={l} description={d} checked={cardChoice === v} onChange={setCardChoice} />
+            ))}
+          </div>
+        </Specimen>
+
+        <Specimen name="Radio · sizes & states" code="RAD-SIZE">
+          <div className="flex flex-col gap-4">
+            <Radio size="sm" name="rad-size" value="sm" label="Small (18px frame)" checked={sizeChoice === 'sm'} onChange={setSizeChoice} />
+            <Radio size="md" name="rad-size" value="md" label="Medium (22px frame)" checked={sizeChoice === 'md'} onChange={setSizeChoice} />
+            <Radio size="lg" name="rad-size" value="lg" label="Large (26px frame)" checked={sizeChoice === 'lg'} onChange={setSizeChoice} />
+            <Radio name="rad-invalid" value="inv" label="Invalid choice" description="Select a valid SLA tier." invalid checked={false} onChange={() => {}} />
+            <Radio name="rad-dis" value="dis" label="Disabled selected" disabled checked onChange={() => {}} />
+          </div>
+        </Specimen>
       </div>
     </Section>
   )
@@ -328,16 +367,12 @@ function DropdownSection() {
       title="Dropdown"
       headline="Actions grouped,"
       accent="nothing hidden."
-      intro="Menus open below their trigger on a 1px rule border. Groups take mono labels. Destructive items sit last, in critical, after a separator."
+      intro="Menus open below their trigger on a 1px rule border. Selecting an item updates the trigger placeholder immediately. Groups take mono labels and destructive items sit last."
     >
       <div className="grid gap-6 lg:grid-cols-3">
         <Specimen name="Grievance actions" code="MENU" bodyClass="min-h-80">
           <Dropdown
-            trigger={({ open, toggle }) => (
-              <Button variant="secondary" trailing={open ? 'chevron-up' : 'chevron-down'} onClick={toggle} aria-expanded={open}>
-                PGR-24-08812
-              </Button>
-            )}
+            placeholder="Select grievance action"
             items={[
               { type: 'label', label: 'Workflow' },
               { type: 'item', label: 'Assign to officer', shortcut: 'A', onSelect: () => note('Assigned to Ravi Shukla') },
@@ -352,31 +387,50 @@ function DropdownSection() {
             ]}
           />
         </Specimen>
-        <Specimen name="Camera overflow" code="VMS · MENU" bodyClass="min-h-80">
-          <div className="flex items-center justify-between border border-border px-3 py-2">
-            <span className="flex flex-col">
-              <span className="font-mono text-[12px] text-text">CAM-KNP-0417</span>
-              <span className="type-body-s text-text-muted">Mall Road junction</span>
-            </span>
-            <Dropdown
-              align="end"
-              width="w-56"
-              trigger={({ toggle, open }) => <IconButton glyph="more" label="Camera actions" onClick={toggle} aria-expanded={open} />}
-              items={[
-                { type: 'item', label: 'Open live view', onSelect: () => note('Live view opened') },
-                { type: 'item', label: 'Export last 15 min', onSelect: () => note('Clip export queued') },
-                { type: 'item', label: 'Mark for maintenance', onSelect: () => note('Maintenance ticket raised') },
-                { type: 'separator' },
-                { type: 'item', label: 'Disable camera', critical: true, onSelect: () => note('Camera disabled') },
-              ]}
-            />
+        <Specimen name="Camera actions" code="VMS · MENU" bodyClass="min-h-80">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2 border border-border px-3 py-2">
+              <span className="flex min-w-0 flex-col">
+                <span className="font-mono text-[12px] text-text">CAM-KNP-0417</span>
+                <span className="truncate type-body-s text-text-muted">Mall Road junction</span>
+              </span>
+              <Dropdown
+                align="end"
+                width="w-56"
+                trigger={({ toggle, open, selected }) => (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    trailing={open ? 'chevron-up' : 'chevron-down'}
+                    onClick={toggle}
+                    aria-expanded={open}
+                  >
+                    {selected ?? 'Choose action'}
+                  </Button>
+                )}
+                items={[
+                  { type: 'item', label: 'Open live view', onSelect: () => note('Live view opened') },
+                  { type: 'item', label: 'Export last 15 min', onSelect: () => note('Clip export queued') },
+                  { type: 'item', label: 'Mark for maintenance', onSelect: () => note('Maintenance ticket raised') },
+                  { type: 'separator' },
+                  { type: 'item', label: 'Disable camera', critical: true, onSelect: () => note('Camera disabled') },
+                ]}
+              />
+            </div>
           </div>
         </Specimen>
         <Specimen name="Property tax filters" code="PT · MENU" bodyClass="min-h-80">
           <Dropdown
-            trigger={({ open, toggle }) => (
-              <Button variant="ghost" trailing={open ? 'chevron-up' : 'chevron-down'} onClick={toggle}>
-                Sort: highest dues
+            placeholder="Sort by..."
+            trigger={({ open, toggle, selected }) => (
+              <Button
+                variant="secondary"
+                leading="filter"
+                trailing={open ? 'chevron-up' : 'chevron-down'}
+                onClick={toggle}
+                aria-expanded={open}
+              >
+                {selected ? `Sort: ${selected}` : 'Sort by...'}
               </Button>
             )}
             items={[

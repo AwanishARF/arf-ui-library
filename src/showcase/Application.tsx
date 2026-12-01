@@ -727,8 +727,8 @@ function ModalsSection() {
     >
       <Specimen name="Modals" code="MDL">
         <div className="flex flex-wrap gap-3">
-          <Button onClick={() => setAssign(true)}>Assign grievance</Button>
-          <Button variant="critical" onClick={() => setConfirm(true)}>
+          <Button leading="plus" onClick={() => setAssign(true)}>Assign grievance</Button>
+          <Button variant="critical" leading="close" onClick={() => setConfirm(true)}>
             Disable camera
           </Button>
         </div>
@@ -742,11 +742,12 @@ function ModalsSection() {
         accent="Ward 12."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setAssign(false)}>
+            <Button variant="ghost" leading="close" onClick={() => setAssign(false)}>
               Cancel
             </Button>
             <Button
               variant="brand"
+              leading="check"
               onClick={() => {
                 setAssign(false)
                 push({ tone: 'success', module: 'PGR', title: 'Assigned to Ravi Shukla.', body: 'SMS sent to the citizen.' })

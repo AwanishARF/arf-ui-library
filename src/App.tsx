@@ -187,6 +187,7 @@ function ProjectThemeBanner() {
           <Button
             size="md"
             variant="secondary"
+            trailing="chevron-right"
             className={isDarkGround ? 'border-paper text-paper hover:bg-paper hover:text-ink' : 'border-ink bg-paper text-ink hover:bg-hover'}
             onClick={() => document.getElementById('colours')?.scrollIntoView()}
           >

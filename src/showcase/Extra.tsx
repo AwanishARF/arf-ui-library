@@ -114,18 +114,31 @@ export function AccordionSection() {
       title="Accordion"
       headline="Detail on request,"
       accent="not by default."
-      intro="Accordions hold reference material officers need occasionally: rules, rates and procedures. Rows sit on 1px rules and open with a short height transition. A square plus turns into an ink minus."
+      intro="Accordions hold reference material officers need occasionally: rules, rates and procedures. Compact flex rows sit on 1px rules with inline metadata and open with a short height transition."
     >
-      <Specimen name="Accordion" code="ACC">
-        <Accordion
-          defaultOpen={['sla']}
-          items={[
-            { id: 'sla', title: 'Service levels by category', meta: 'PGR · 6 categories', content: 'Garbage and drainage close within 48 hours. Streetlights within 72 hours. Water supply within 24 hours. Roads and encroachment within 7 days, with a site visit inside 48 hours.' },
-            { id: 'rebate', title: 'Early payment rebate', meta: 'Property tax · FY 2026', content: 'A 10% rebate applies when the full annual demand is paid before 30 June. Partial payments do not qualify. The rebate is applied automatically at the counter and online.' },
-            { id: 'retention', title: 'Footage retention', meta: 'VMS · Policy 04', content: 'Footage is kept for 30 days. Clips attached to a grievance or a police request are kept for 1 year. Longer retention needs commissioner approval.' },
-          ]}
-        />
-      </Specimen>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <Specimen name="Single open" code="ACC" className="flex-1" bodyClass="p-4">
+          <Accordion
+            defaultOpen={['sla']}
+            items={[
+              { id: 'sla', title: 'Service levels by category', meta: 'PGR · 6 categories', content: 'Garbage and drainage close within 48 hours. Streetlights within 72 hours. Water supply within 24 hours. Roads and encroachment within 7 days, with a site visit inside 48 hours.' },
+              { id: 'rebate', title: 'Early payment rebate', meta: 'Property tax · FY 2026', content: 'A 10% rebate applies when the full annual demand is paid before 30 June. Partial payments do not qualify. The rebate is applied automatically at the counter and online.' },
+              { id: 'retention', title: 'Footage retention', meta: 'VMS · Policy 04', content: 'Footage is kept for 30 days. Clips attached to a grievance or a police request are kept for 1 year. Longer retention needs commissioner approval.' },
+            ]}
+          />
+        </Specimen>
+        <Specimen name="Multiple open" code="ACC-MULTI" className="flex-1" bodyClass="p-4">
+          <Accordion
+            multiple
+            defaultOpen={['geo', 'audit']}
+            items={[
+              { id: 'geo', title: 'Geo-tag verification', meta: 'Field app · Mandatory', content: 'Closure photographs must be captured within 50 metres of the reported ward coordinate with device timestamp intact.' },
+              { id: 'audit', title: 'Escalation audit trail', meta: 'IGRS · Automated', content: 'Every SLA breach automatically logs a timestamped handoff to the Zonal Officer and notifies the complainant via SMS.' },
+              { id: 'offline', title: 'Offline queue sync', meta: 'PWA · Local storage', content: 'Records created during network outages remain queued on device and synchronize automatically once connectivity returns.' },
+            ]}
+          />
+        </Specimen>
+      </div>
     </Section>
   )
 }
@@ -140,17 +153,26 @@ export function FileUploadSection() {
       title="File upload"
       headline="Proof attached at"
       accent="the point of work."
-      intro="Field officers attach after photos and documents as proof of closure. The dropzone is dashed and square. Each file shows a flat progress bar, and errors say how to fix them."
+      intro="Field officers attach after photos and documents as proof of closure. Multiple uploaded files consolidate into a single upload status box with unified progress and inline file chips."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <Specimen name="Closure proof" code="UPL">
-          <FileUpload label="After photos" hint="JPG or PNG, up to 10 MB each. Keep the timestamp visible." accept="image/*" initial={[{ name: 'after-photo-0740.jpg', size: 2_400_000 }]} />
+          <FileUpload
+            label="After photos & documents"
+            hint="JPG, PNG or PDF, up to 10 MB each. Multiple files are tracked in one unified status box."
+            accept="image/*,.pdf"
+            initial={[
+              { name: 'after-photo-0740.jpg', size: 2_400_000 },
+              { name: 'ward12-inspection.pdf', size: 840_000 },
+            ]}
+          />
         </Specimen>
         <Specimen name="Rules" code="UPL-RULES">
           <Rules
             title="Use"
             items={[
               'State accepted types and the size limit before upload, not after.',
+              'Consolidate multiple files into one status summary instead of stacking separate status boxes.',
               'Never crop out a timestamp or detection label that is part of the evidence.',
               'Uploads queue on the device when offline and sync when the connection returns.',
             ]}
@@ -308,7 +330,7 @@ export function DrawerSection() {
       intro="Drawers slide in from the right over the scrim. They hold one record: its facts, its progress and its trail. The list stays behind, exactly where the reader left it."
     >
       <Specimen name="Drawer" code="DRW">
-        <Button onClick={() => setOpen(true)}>Open grievance detail</Button>
+        <Button trailing="arrow-right" onClick={() => setOpen(true)}>Open grievance detail</Button>
       </Specimen>
       <Drawer
         open={open}
@@ -318,10 +340,10 @@ export function DrawerSection() {
         title={<>Garbage not collected <span className="text-text-accent">in Ward 12.</span></>}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+            <Button variant="ghost" leading="close" onClick={() => setOpen(false)}>
               Close
             </Button>
-            <Button variant="brand" onClick={() => { setOpen(false); push({ tone: 'success', module: 'PGR', title: 'PGR-24-08812 closed with proof.' }) }}>
+            <Button variant="brand" leading="check" onClick={() => { setOpen(false); push({ tone: 'success', module: 'PGR', title: 'PGR-24-08812 closed with proof.' }) }}>
               Close with proof
             </Button>
           </>

@@ -7,39 +7,60 @@ import { useFocusTrap } from './useFocusTrap'
 
 export type AccordionItem = { id: string; title: string; meta?: ReactNode; content: ReactNode }
 
-/** Accordion: square rows on 1px rules; panels open with a height transition. */
-export function Accordion({ items, multiple = false, defaultOpen = [] }: { items: AccordionItem[]; multiple?: boolean; defaultOpen?: string[] }) {
+/** Accordion: compact flex rows on 1px rules; panels open with a height transition. */
+export function Accordion({
+  items,
+  multiple = false,
+  defaultOpen = [],
+  className,
+}: {
+  items: AccordionItem[]
+  multiple?: boolean
+  defaultOpen?: string[]
+  className?: string
+}) {
   const [open, setOpen] = useState<string[]>(defaultOpen)
   const base = useId()
   const toggle = (id: string) =>
     setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : multiple ? [...o, id] : [id]))
   return (
-    <div className="border-t border-rule">
+    <div className={cx('flex flex-col border-t border-rule', className)}>
       {items.map((it) => {
         const isOpen = open.includes(it.id)
         const panel = `${base}-${it.id}`
         return (
-          <div key={it.id} className="border-b border-border">
-            <h3>
+          <div key={it.id} className="flex flex-col border-b border-border">
+            <h3 className="flex">
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panel}
                 onClick={() => toggle(it.id)}
-                className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left hover:bg-hover"
+                className="flex w-full cursor-pointer items-center justify-between gap-3 px-2 py-2.5 text-left transition-colors hover:bg-hover"
               >
-                <span className="flex flex-col gap-0.5 pl-1">
+                <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-0.5">
                   <span className="type-heading text-text">{it.title}</span>
-                  {it.meta ? <span className="type-caption text-text-muted">{it.meta}</span> : null}
+                  {it.meta ? <span className="shrink-0 type-caption text-text-muted">{it.meta}</span> : null}
                 </span>
-                <span className={cx('mr-1 inline-flex size-6 items-center justify-center border transition-colors', isOpen ? 'border-action bg-action text-on-action' : 'border-border-strong text-text')}>
+                <span
+                  className={cx(
+                    'inline-flex size-6 shrink-0 items-center justify-center border transition-colors',
+                    isOpen ? 'border-action bg-action text-on-action' : 'border-border-strong text-text',
+                  )}
+                >
                   <Glyph name={isOpen ? 'minus' : 'plus'} size={14} />
                 </span>
               </button>
             </h3>
-            <div id={panel} role="region" className={cx('grid transition-[grid-template-rows] duration-300 ease-[var(--ease-quiet)]', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+            <div
+              id={panel}
+              role="region"
+              className={cx('grid transition-[grid-template-rows] duration-300 ease-[var(--ease-quiet)]', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
+            >
               <div className="overflow-hidden">
-                <div className={cx('pr-10 pb-5 pl-1 type-body-s text-text-muted transition-opacity duration-300', isOpen ? 'opacity-100' : 'opacity-0')}>{it.content}</div>
+                <div className={cx('flex flex-col gap-1.5 px-2 pr-8 pb-3 type-body-s text-text-muted transition-opacity duration-300', isOpen ? 'opacity-100' : 'opacity-0')}>
+                  {it.content}
+                </div>
               </div>
             </div>
           </div>

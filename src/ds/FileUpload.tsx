@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react'
 import { cx } from './cx'
-import { Button, IconButton } from './Button'
+import { Button } from './Button'
 import { Glyph } from './Glyph'
 
 type Item = { id: string; name: string; size: number; progress: number; error?: string }
@@ -8,8 +8,8 @@ type Item = { id: string; name: string; size: number; progress: number; error?: 
 const fmtSize = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`)
 
 /**
- * File upload: dashed dropzone, files listed with a flat progress bar.
- * Upload is simulated here; wire `onUpload` to a real endpoint in product code.
+ * File upload: dashed dropzone (no upload icon) with a single consolidated
+ * upload status box for one or multiple files.
  */
 export function FileUpload({
   label,
@@ -38,21 +38,44 @@ export function FileUpload({
   }, [items])
 
   const add = (files: FileList | null) => {
-    if (!files) return
-    const next = Array.from(files).map((f) => ({
-      id: `${f.name}-${f.size}-${Date.now()}`,
+    if (!files || files.length === 0) return
+    const now = Date.now()
+    const next = Array.from(files).map((f, idx) => ({
+      id: `${f.name}-${f.size}-${now}-${idx}`,
       name: f.name,
       size: f.size,
       progress: 0,
-      error: f.size > maxSizeMB * 1e6 ? `Larger than ${maxSizeMB} MB. Compress and try again.` : undefined,
+      error: f.size > maxSizeMB * 1e6 ? `Exceeds ${maxSizeMB} MB limit` : undefined,
     }))
     setItems((all) => [...all, ...next])
   }
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault()
     setDrag(false)
     add(e.dataTransfer.files)
   }
+
+  const total = items.length
+  const failedItems = items.filter((i) => Boolean(i.error))
+  const validItems = items.filter((i) => !i.error)
+  const completedCount = validItems.filter((i) => i.progress >= 100).length
+  const uploadingCount = validItems.length - completedCount
+  const totalSize = items.reduce((sum, f) => sum + f.size, 0)
+  const overallProgress = validItems.length
+    ? Math.round(validItems.reduce((sum, f) => sum + f.progress, 0) / validItems.length)
+    : 0
+  const allDone = uploadingCount === 0 && failedItems.length === 0
+  const allFailed = validItems.length === 0 && failedItems.length > 0
+
+  const statusText =
+    uploadingCount > 0
+      ? `Uploading ${completedCount} of ${total} ${total === 1 ? 'file' : 'files'}`
+      : failedItems.length > 0 && completedCount > 0
+        ? `${completedCount} uploaded · ${failedItems.length} failed`
+        : allFailed
+          ? `${failedItems.length} ${failedItems.length === 1 ? 'file' : 'files'} failed`
+          : `${total} ${total === 1 ? 'file' : 'files'} uploaded`
 
   return (
     <div className="flex flex-col gap-3">
@@ -66,49 +89,112 @@ export function FileUpload({
         }}
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
-        className={cx('flex flex-col items-center gap-3 border border-dashed px-6 py-8 text-center transition-colors', drag ? 'border-brand bg-selected' : 'border-border-strong bg-surface-raised')}
+        className={cx(
+          'flex flex-col items-center gap-3 border border-dashed px-6 py-7 text-center transition-colors',
+          drag ? 'border-brand bg-selected' : 'border-border-strong bg-surface-raised',
+        )}
       >
-        <span className={cx('inline-flex size-10 items-center justify-center border transition-transform', drag ? 'translate-y-[-2px] border-brand text-brand' : 'border-border-strong text-text-muted')}>
-          <Glyph name="download" className="rotate-180" />
-        </span>
         <p className="type-body-s text-text">
-          {drag ? 'Release to add files.' : 'Drag photos or documents here, or'}
+          {drag ? 'Release to add files.' : 'Drag photos or documents here, or choose files below.'}
         </p>
-        <Button size="sm" variant="secondary" onClick={() => input.current?.click()}>
+        <Button size="sm" variant="secondary" leading="plus" onClick={() => input.current?.click()}>
           Choose files
         </Button>
         {hint ? <p className="type-caption text-text-muted">{hint}</p> : null}
-        <input id={id} ref={input} type="file" multiple accept={accept} className="sr-only" onChange={(e) => add(e.target.files)} />
+        <input
+          id={id}
+          ref={input}
+          type="file"
+          multiple
+          accept={accept}
+          className="sr-only"
+          onChange={(e) => {
+            add(e.target.files)
+            e.target.value = ''
+          }}
+        />
       </div>
-      {items.length ? (
-        <ul className="flex flex-col border border-border">
-          {items.map((f) => {
-            const done = f.progress >= 100 && !f.error
-            return (
-              <li key={f.id} className="flex animate-fade-in items-center gap-3 border-b border-border px-3 py-2.5 last:border-b-0">
-                <span className="inline-flex h-8 w-10 shrink-0 items-center justify-center bg-surface-sunken font-mono text-[10px] text-text-muted uppercase">
-                  {f.name.split('.').pop()?.slice(0, 4)}
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate type-body-s text-text">{f.name}</span>
-                    <span className={cx('shrink-0 type-caption', f.error ? 'text-critical' : 'text-text-muted')}>
-                      {f.error ? 'Failed' : done ? fmtSize(f.size) : `${Math.round(f.progress)}%`}
-                    </span>
-                  </div>
-                  {f.error ? (
-                    <span className="type-body-s text-critical">{f.error}</span>
-                  ) : (
-                    <span className="h-1 bg-surface-sunken">
-                      <span className={cx('block h-full transition-[width] duration-200', done ? 'bg-success' : 'bg-brand')} style={{ width: `${f.progress}%` }} />
-                    </span>
+
+      {/* Single consolidated upload status box for one or multiple files */}
+      {total > 0 ? (
+        <div role="status" aria-live="polite" className="flex animate-fade-in flex-col border border-border bg-surface">
+          <div className="flex flex-col gap-2 bg-surface-raised px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-2 type-body-s font-medium text-text">
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    'size-1.5 shrink-0',
+                    allFailed || failedItems.length > 0 ? 'bg-critical' : allDone ? 'bg-success' : 'bg-brand',
                   )}
-                </div>
-                <IconButton glyph="close" size="sm" label={`Remove ${f.name}`} onClick={() => setItems((all) => all.filter((x) => x.id !== f.id))} />
-              </li>
-            )
-          })}
-        </ul>
+                />
+                <span>{statusText}</span>
+              </span>
+              <span className="flex items-center gap-3">
+                <span className={cx('type-caption', allFailed ? 'text-critical' : 'text-text-muted')}>
+                  {uploadingCount > 0 ? `${overallProgress}%` : fmtSize(totalSize)}
+                </span>
+                {total > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setItems([])}
+                    className="cursor-pointer type-caption text-text-muted underline underline-offset-2 hover:text-text"
+                  >
+                    Clear all
+                  </button>
+                ) : null}
+              </span>
+            </div>
+            <span className="h-1 w-full bg-surface-sunken">
+              <span
+                className={cx(
+                  'block h-full transition-[width] duration-200',
+                  allFailed ? 'bg-critical' : allDone ? 'bg-success' : 'bg-brand',
+                )}
+                style={{ width: `${allFailed ? 100 : overallProgress}%` }}
+              />
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-border p-3">
+            {items.map((f) => {
+              const ext = f.name.split('.').pop()?.slice(0, 4) ?? 'FILE'
+              return (
+                <span
+                  key={f.id}
+                  className={cx(
+                    'inline-flex max-w-full items-center gap-2 border px-2 py-1 text-left',
+                    f.error ? 'border-critical bg-critical-tint/40 text-critical' : 'border-border bg-surface-raised text-text',
+                  )}
+                >
+                  <span className="bg-surface-sunken px-1 py-0.5 font-mono text-[10px] leading-none text-text-muted uppercase">
+                    {ext}
+                  </span>
+                  <span className="max-w-[180px] truncate type-caption text-current">{f.name}</span>
+                  <span className={cx('shrink-0 font-mono text-[10px]', f.error ? 'text-critical' : 'text-text-muted')}>
+                    {f.error ? 'Failed' : fmtSize(f.size)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${f.name}`}
+                    onClick={() => setItems((all) => all.filter((x) => x.id !== f.id))}
+                    className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center text-text-muted hover:text-text"
+                  >
+                    <Glyph name="close" size={11} />
+                  </button>
+                </span>
+              )
+            })}
+          </div>
+
+          {failedItems.length > 0 ? (
+            <p className="border-t border-border bg-surface px-3.5 py-2 type-caption text-critical">
+              {failedItems.length === 1
+                ? `${failedItems[0].name}: ${failedItems[0].error}. Compress and try again.`
+                : `${failedItems.length} files exceed the ${maxSizeMB} MB limit. Compress and try again.`}
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )

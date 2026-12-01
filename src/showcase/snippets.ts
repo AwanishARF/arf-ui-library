@@ -9,36 +9,43 @@ export const snippets: Record<string, CodeSnippet> = {
   // Buttons
   // --------------------------------------------------------------------------
   BTN: {
-    react: `import { Button } from '@/ds'
+    react: `import { Button } from '@airawat/ar-ui-components'
 
 export function ButtonDemo() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {/* Primary adapts to the active project's assigned colour with WCAG contrast */}
-      <Button variant="primary">Primary action</Button>
-      <Button variant="secondary">Secondary action</Button>
-      <Button variant="ghost">Ghost action</Button>
-      <Button variant="critical">Critical action</Button>
-      <Button variant="link">Link action</Button>
+      <Button variant="primary" leading="plus">Assign grievance</Button>
+      <Button variant="brand" leading="check">Close with proof</Button>
+      <Button variant="secondary" leading="download">Export CSV</Button>
+      <Button variant="ghost" leading="close">Cancel</Button>
+      <Button variant="critical" leading="close">Reject claim</Button>
+      <Button variant="link" trailing="arrow-right">View audit trail</Button>
     </div>
   )
 }`,
-    html: `<!-- Primary Button (Adapts to Project Primary Colour) -->
+    html: `<!-- Primary Button with Leading Icon -->
 <button type="button" class="inline-flex h-10 items-center justify-center gap-2 border border-project-primary bg-project-primary px-4 type-body-s font-medium text-project-primary-fg hover:bg-project-primary-hover active:bg-project-primary-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer transition-colors">
-  Primary action
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M8 3.5v9M3.5 8h9" /></svg>
+  <span>Assign grievance</span>
 </button>
 
-<!-- Secondary Button (1px Rule Border) -->
+<!-- Secondary Button with Leading Icon -->
 <button type="button" class="inline-flex h-10 items-center justify-center gap-2 border border-rule bg-transparent px-4 type-body-s font-medium text-text hover:bg-hover active:bg-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer transition-colors">
-  Secondary action
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
+  <span>Export CSV</span>
 </button>
 
-<!-- Critical Button (Rose-Deep) -->
+<!-- Critical Button with Leading Icon -->
 <button type="button" class="inline-flex h-10 items-center justify-center gap-2 border border-critical bg-critical px-4 type-body-s font-medium text-on-critical hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer transition-colors">
-  Critical action
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+  <span>Reject claim</span>
 </button>`,
     css: `/* Airawat Button (0px square, 1px border, zero drop shadow) */
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   height: 40px;
   padding: 0 16px;
   border-radius: 0;
@@ -58,16 +65,16 @@ export function ButtonDemo() {
   },
 
   'BTN-SIZE': {
-    react: `import { Button } from '@/ds'
+    react: `import { Button } from '@airawat/ar-ui-components'
 
 export function ButtonSizesDemo() {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button size="sm" variant="secondary">Small (32px)</Button>
-      <Button size="md" variant="secondary">Medium (40px)</Button>
-      <Button size="lg" variant="secondary">Large (48px)</Button>
-      <Button size="md" variant="primary" loading>Saving...</Button>
-      <Button size="md" variant="secondary" disabled>Disabled</Button>
+      <Button size="sm" leading="plus">Small (32px)</Button>
+      <Button size="md" trailing="arrow-right">Medium (40px)</Button>
+      <Button size="lg" trailing="arrow-right">Large (48px)</Button>
+      <Button size="md" variant="secondary" leading="refresh" loading>Syncing...</Button>
+      <Button size="md" leading="check" disabled>Disabled</Button>
     </div>
   )
 }`,
@@ -375,28 +382,123 @@ export function CheckboxDemo() {
   },
 
   RAD: {
-    react: `import { Radio } from '@/ds'
+    react: `import { Radio } from '@airawat/ar-ui-components'
 import { useState } from 'react'
 
 export function RadioDemo() {
-  const [route, setRoute] = useState('r1')
+  const [route, setRoute] = useState('zonal')
   return (
-    <div className="flex flex-col gap-2.5">
-      <Radio name="route" value="r1" label="Tier 1: Ward Officer" checked={route === 'r1'} onChange={() => setRoute('r1')} />
-      <Radio name="route" value="r2" label="Tier 2: Zonal Commissioner" checked={route === 'r2'} onChange={() => setRoute('r2')} />
+    <div className="flex flex-col gap-3">
+      {/* Default: circular radio inside a light-stroked square frame */}
+      <Radio name="route" value="zonal" label="Zonal officer" description="Within 24 hours" checked={route === 'zonal'} onChange={setRoute} />
+      {/* Filled variant */}
+      <Radio variant="filled" name="route" value="commissioner" label="Additional commissioner" checked={route === 'commissioner'} onChange={setRoute} />
+      {/* Card variant */}
+      <Radio variant="card" name="route" value="igrs" label="IGRS State Portal" checked={route === 'igrs'} onChange={setRoute} />
     </div>
   )
 }`,
     html: `<label class="flex items-start gap-3 cursor-pointer">
-  <span class="relative mt-0.5 inline-flex size-[18px] shrink-0 border border-rule bg-surface items-center justify-center">
-    <span class="size-2 bg-brand"></span>
+  <!-- Outer square with very light stroke -->
+  <span class="relative mt-0.5 inline-flex size-[22px] shrink-0 items-center justify-center border border-border/75 bg-surface">
+    <!-- Inner circular radio -->
+    <span class="inline-flex size-[14px] items-center justify-center rounded-round border-[1.5px] border-brand">
+      <span class="size-[6px] rounded-round bg-brand"></span>
+    </span>
   </span>
-  <span class="type-body text-text">Tier 1: Ward Officer</span>
+  <span class="type-body-s font-medium text-text">Zonal officer</span>
 </label>`,
-    css: `.radio-square {
-  width: 18px;
-  height: 18px;
-  border-radius: 0; /* Square radio */
+    css: `.radio-frame {
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.radio-circle {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}`,
+  },
+
+  MENU: {
+    react: `import { Dropdown } from '@airawat/ar-ui-components'
+
+export function DropdownDemo() {
+  return (
+    <Dropdown
+      placeholder="Select grievance action"
+      items={[
+        { type: 'label', label: 'Workflow' },
+        { type: 'item', label: 'Assign to officer', shortcut: 'A' },
+        { type: 'item', label: 'Escalate', hint: 'To zonal officer', shortcut: 'E' },
+        { type: 'separator' },
+        { type: 'item', label: 'Reject as invalid', critical: true },
+      ]}
+    />
+  )
+}`,
+    html: `<div class="relative inline-block">
+  <button type="button" aria-haspopup="menu" class="inline-flex h-10 min-w-48 items-center justify-between gap-3 border border-rule bg-surface px-3 type-body-s text-text">
+    <span>Assign to officer</span>
+    <span class="text-text-muted">▼</span>
+  </button>
+</div>`,
+    css: `.dropdown-trigger {
+  height: 40px;
+  border-radius: 0;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+}`,
+  },
+
+  UPL: {
+    react: `import { FileUpload } from '@airawat/ar-ui-components'
+
+export function FileUploadDemo() {
+  return (
+    <FileUpload
+      label="After photos & documents"
+      hint="JPG, PNG or PDF, up to 10 MB each."
+      accept="image/*,.pdf"
+      initial={[
+        { name: 'after-photo-0740.jpg', size: 2_400_000 },
+        { name: 'ward12-inspection.pdf', size: 840_000 },
+      ]}
+    />
+  )
+}`,
+    html: `<div class="flex flex-col gap-3">
+  <div class="flex flex-col items-center gap-3 border border-dashed border-border-strong bg-surface-raised px-6 py-7 text-center">
+    <p class="type-body-s text-text">Drag photos or documents here, or choose files below.</p>
+    <button type="button" class="inline-flex h-8 items-center gap-1.5 border border-rule px-3 type-body-s font-medium text-text">+ Choose files</button>
+  </div>
+  <!-- Single consolidated upload status box -->
+  <div role="status" class="border border-border bg-surface">
+    <div class="flex flex-col gap-2 bg-surface-raised px-3.5 py-2.5">
+      <div class="flex items-center justify-between">
+        <span class="type-body-s font-medium text-text">2 files uploaded</span>
+        <span class="type-caption text-text-muted">3.2 MB</span>
+      </div>
+      <span class="h-1 w-full bg-surface-sunken"><span class="block h-full w-full bg-success"></span></span>
+    </div>
+    <div class="flex flex-wrap gap-2 border-t border-border p-3">
+      <span class="inline-flex items-center gap-2 border border-border bg-surface-raised px-2 py-1 type-caption">JPG · after-photo-0740.jpg</span>
+      <span class="inline-flex items-center gap-2 border border-border bg-surface-raised px-2 py-1 type-caption">PDF · ward12-inspection.pdf</span>
+    </div>
+  </div>
+</div>`,
+    css: `.upload-status-box {
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface);
 }`,
   },
 
@@ -1111,28 +1213,45 @@ export function VerticalTabsDemo() {
   },
 
   ACC: {
-    react: `import { Accordion } from '@/ds'
+    react: `import { Accordion } from '@airawat/ar-ui-components'
 
 export function AccordionDemo() {
   return (
-    <Accordion
-      items={[
-        { id: '1', title: 'What is the SLA threshold for garbage clearance?', content: 'Standard municipal SLA is 24 hours from filing. Priority breaches escalate to Zonal Commissioner.' },
-        { id: '2', title: 'How does the AI verify commercial property reclassification?', content: 'KESCO active 3-phase billing load feeds are matched with municipal residential tax roll IDs.' },
-      ]}
-    />
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <Accordion
+        className="flex-1"
+        defaultOpen={['1']}
+        items={[
+          { id: '1', title: 'Service levels by category', meta: 'PGR · 6 categories', content: 'Garbage and drainage close within 48 hours. Priority breaches escalate to Zonal Commissioner.' },
+          { id: '2', title: 'Early payment rebate', meta: 'Property tax · FY 2026', content: 'A 10% rebate applies when the full annual demand is paid before 30 June.' },
+        ]}
+      />
+    </div>
   )
 }`,
-    html: `<div class="border-t border-rule divide-y divide-border">
-  <div class="py-3">
-    <button class="flex w-full items-center justify-between type-body font-medium text-text cursor-pointer">
-      <span>What is the SLA threshold?</span>
-      <span>+</span>
+    html: `<div class="flex flex-col border-t border-rule">
+  <div class="flex flex-col border-b border-border">
+    <button class="flex w-full cursor-pointer items-center justify-between gap-3 px-2 py-2.5 text-left hover:bg-hover">
+      <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-0.5">
+        <span class="type-heading text-text">Service levels by category</span>
+        <span class="type-caption text-text-muted">PGR · 6 categories</span>
+      </span>
+      <span class="inline-flex size-6 shrink-0 items-center justify-center border border-action bg-action text-on-action">−</span>
     </button>
-    <div class="mt-2 type-body-s text-text-muted">Standard municipal SLA is 24 hours from filing.</div>
+    <div class="flex flex-col gap-1.5 px-2 pr-8 pb-3 type-body-s text-text-muted">
+      Garbage and drainage close within 48 hours.
+    </div>
   </div>
 </div>`,
-    css: `.accordion-row { border-radius: 0; }`,
+    css: `.accordion-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 0;
+}`,
   },
 
   PAG: {
@@ -1542,6 +1661,8 @@ export function getSnippet(code?: string, name?: string): CodeSnippet {
   if (c.startsWith('DRW') || n.includes('drawer')) return snippets.DRW
   if (c.startsWith('TAB') || n.includes('tab')) return snippets['TAB-LINE']
   if (c.startsWith('ACC') || n.includes('accordion')) return snippets.ACC
+  if (c.includes('MENU') || n.includes('dropdown') || n.includes('actions') || n.includes('filter')) return snippets.MENU
+  if (c.startsWith('UPL') || n.includes('upload') || n.includes('proof')) return snippets.UPL
   if (c.startsWith('SKEL') || n.includes('skeleton')) return snippets.SKEL
   if (c.startsWith('STAT') || n.includes('stat') || n.includes('figure')) return snippets['STAT-FIG']
   if (c.startsWith('MET') || n.includes('metric')) return snippets['MET-CARD']

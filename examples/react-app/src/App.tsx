@@ -145,16 +145,16 @@ function ConsumerContent() {
             Primary buttons adapt dynamically to the active project theme or custom brandColor override with automatic WCAG AA/AAA contrast.
           </p>
           <div className="flex flex-wrap gap-2.5 items-center">
-            <Button variant="primary" onClick={() => setModalOpen(true)}>
+            <Button variant="primary" leading="plus" onClick={() => setModalOpen(true)}>
               Open Modal (Primary)
             </Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="critical">Critical</Button>
+            <Button variant="secondary" leading="download">Secondary</Button>
+            <Button variant="ghost" leading="close">Ghost</Button>
+            <Button variant="critical" leading="close">Critical</Button>
             <Button variant="primary" loading>
               Loading
             </Button>
-            <Button variant="secondary" disabled>
+            <Button variant="secondary" leading="check" disabled>
               Disabled
             </Button>
           </div>
