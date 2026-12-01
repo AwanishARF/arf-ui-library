@@ -74,7 +74,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/awanish-pro/ARF-UI-components.git",
+    "url": "https://github.com/AwanishARF/arf-ui-library.git",
     "directory": "packages/ar-ui-components"
   },
   "keywords": [

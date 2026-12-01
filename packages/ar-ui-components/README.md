@@ -2,7 +2,7 @@
 
 > Official, production-ready React component library for the **Airawat Research Foundation (ARF)** design system.
 
-[![Package Version](https://img.shields.io/badge/version-1.0.0-52769A.svg)](https://github.com/awanish-pro/ARF-UI-components)
+[![Package Version](https://img.shields.io/badge/version-1.0.0-52769A.svg)](https://github.com/AwanishARF/arf-ui-library)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18%20%7C%2019-61dafb.svg)](https://react.dev/)
 
