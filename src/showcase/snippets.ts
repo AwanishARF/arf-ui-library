@@ -9,7 +9,7 @@ export const snippets: Record<string, CodeSnippet> = {
   // Buttons
   // --------------------------------------------------------------------------
   BTN: {
-    react: `import { Button } from '@awanisharf/ar-ui-components'
+    react: `import { Button } from '@airawat/ar-ui-components'
 
 export function ButtonDemo() {
   return (
@@ -65,7 +65,7 @@ export function ButtonDemo() {
   },
 
   'BTN-SIZE': {
-    react: `import { Button } from '@awanisharf/ar-ui-components'
+    react: `import { Button } from '@airawat/ar-ui-components'
 
 export function ButtonSizesDemo() {
   return (
@@ -382,7 +382,7 @@ export function CheckboxDemo() {
   },
 
   RAD: {
-    react: `import { Radio } from '@awanisharf/ar-ui-components'
+    react: `import { Radio } from '@airawat/ar-ui-components'
 import { useState } from 'react'
 
 export function RadioDemo() {
@@ -429,7 +429,7 @@ export function RadioDemo() {
   },
 
   MENU: {
-    react: `import { Dropdown } from '@awanisharf/ar-ui-components'
+    react: `import { Dropdown } from '@airawat/ar-ui-components'
 
 export function DropdownDemo() {
   return (
@@ -460,7 +460,7 @@ export function DropdownDemo() {
   },
 
   UPL: {
-    react: `import { FileUpload } from '@awanisharf/ar-ui-components'
+    react: `import { FileUpload } from '@airawat/ar-ui-components'
 
 export function FileUploadDemo() {
   return (
@@ -1213,7 +1213,7 @@ export function VerticalTabsDemo() {
   },
 
   ACC: {
-    react: `import { Accordion } from '@awanisharf/ar-ui-components'
+    react: `import { Accordion } from '@airawat/ar-ui-components'
 
 export function AccordionDemo() {
   return (

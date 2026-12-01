@@ -1,5 +1,5 @@
 {
-  "name": "@awanisharf/ar-ui-components",
+  "name": "@airawat/ar-ui-components",
   "version": "1.0.0",
   "description": "Production-ready installable React component library for Airawat Research Foundation (ARF)",
   "author": "Airawat Research Foundation (ARF)",
@@ -70,7 +70,8 @@
     }
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
   },
   "repository": {
     "type": "git",

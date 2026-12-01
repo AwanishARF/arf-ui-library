@@ -1,4 +1,4 @@
-name: Publish AR UI Components to GitHub Packages
+name: Publish AR UI Components to npm
 
 on:
   release:
@@ -15,7 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -24,13 +23,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@awanisharf'
+          registry-url: 'https://registry.npmjs.org'
 
       - name: Install Root Dependencies
         run: npm ci
 
-      - name: Build @awanisharf/ar-ui-components
+      - name: Build @airawat/ar-ui-components
         run: |
           npx vite build --config packages/ar-ui-components/vite.config.ts
           npx tsc --project packages/ar-ui-components/tsconfig.build.json
@@ -43,10 +41,10 @@ jobs:
         working-directory: packages/ar-ui-components
         run: npm version "${{ inputs.version }}" --no-git-tag-version
 
-      - name: Publish Package to GitHub Packages
+      - name: Publish Package to npmjs.com
         working-directory: packages/ar-ui-components
-        run: npm publish --ignore-scripts
+        run: npm publish --ignore-scripts --access public
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
 

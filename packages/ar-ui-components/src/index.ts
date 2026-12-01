@@ -1,5 +1,5 @@
 /**
- * @awanisharf/ar-ui-components
+ * @airawat/ar-ui-components
  * Official React Component Library for Airawat Research Foundation (ARF)
  */
 
