@@ -66,9 +66,39 @@ export type Column<T> = {
   sortValue?: (row: T) => string | number
 }
 
+export type SortState = { key: string; dir: 'asc' | 'desc' } | null
+
+export type DataTableProps<T> = {
+  columns: Column<T>[]
+  rows: T[]
+  rowKey: (row: T) => string
+  selectable?: boolean
+  onRowClick?: (row: T) => void
+  onSelectionChange?: (selected: T[]) => void
+  pageSize?: number
+  /** Controlled 1-based page for server-side pagination */
+  page?: number
+  /** Total row count on the server (enables server-side pagination when set) */
+  totalCount?: number
+  /** Fires when page changes (required for server-side pagination) */
+  onPageChange?: (page: number) => void
+  /** Controlled sort state for server-side sorting */
+  sort?: SortState
+  /** Fires when column sort changes */
+  onSortChange?: (sort: SortState) => void
+  /** Skip client-side sorting when server handles ordering */
+  manualSort?: boolean
+  /** Shows a loading indicator while fetching backend data */
+  loading?: boolean
+  empty?: ReactNode
+  bulkActions?: (selected: T[], clear: () => void) => ReactNode
+  caption?: string
+  initialSort?: { key: string; dir: 'asc' | 'desc' }
+}
+
 /**
  * Data table: rule under the header, 1px row borders, sortable columns,
- * optional selection with a bulk action bar, and pagination.
+ * optional selection with a bulk action bar, and client or server-side pagination.
  */
 export function DataTable<T>({
   columns,
@@ -76,29 +106,30 @@ export function DataTable<T>({
   rowKey,
   selectable,
   onRowClick,
+  onSelectionChange,
   pageSize = 8,
+  page: controlledPage,
+  totalCount,
+  onPageChange,
+  sort: controlledSort,
+  onSortChange,
+  manualSort = false,
+  loading = false,
   empty,
   bulkActions,
   caption,
   initialSort,
-}: {
-  columns: Column<T>[]
-  rows: T[]
-  rowKey: (row: T) => string
-  selectable?: boolean
-  onRowClick?: (row: T) => void
-  pageSize?: number
-  empty?: ReactNode
-  bulkActions?: (selected: T[], clear: () => void) => ReactNode
-  caption?: string
-  initialSort?: { key: string; dir: 'asc' | 'desc' }
-}) {
-  const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(initialSort ?? null)
-  const [page, setPage] = useState(1)
+}: DataTableProps<T>) {
+  const [internalSort, setInternalSort] = useState<SortState>(initialSort ?? null)
+  const [internalPage, setInternalPage] = useState(1)
   const [selected, setSelected] = useState<Set<string>>(new Set())
 
+  const sort = controlledSort !== undefined ? controlledSort : internalSort
+  const page = controlledPage !== undefined ? controlledPage : internalPage
+  const isServerPagination = totalCount !== undefined
+
   const sorted = useMemo(() => {
-    if (!sort) return rows
+    if (manualSort || !sort) return rows
     const col = columns.find((c) => c.key === sort.key)
     if (!col) return rows
     const val = col.sortValue ?? ((r: T) => (r as Record<string, unknown>)[col.key] as string | number)
@@ -108,18 +139,32 @@ export function DataTable<T>({
       const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb))
       return sort.dir === 'asc' ? cmp : -cmp
     })
-  }, [rows, sort, columns])
+  }, [rows, sort, columns, manualSort])
 
-  const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize))
+  const effectiveTotal = isServerPagination ? totalCount : sorted.length
+  const pageCount = Math.max(1, Math.ceil(effectiveTotal / pageSize))
   const current = Math.min(page, pageCount)
-  const visible = sorted.slice((current - 1) * pageSize, current * pageSize)
+  const visible = isServerPagination ? sorted : sorted.slice((current - 1) * pageSize, current * pageSize)
   const allOnPage = visible.length > 0 && visible.every((r) => selected.has(rowKey(r)))
   const someOnPage = visible.some((r) => selected.has(rowKey(r)))
   const selectedRows = rows.filter((r) => selected.has(rowKey(r)))
-  const clear = () => setSelected(new Set())
 
-  const toggleSort = (key: string) =>
-    setSort((s) => (s?.key === key ? (s.dir === 'asc' ? { key, dir: 'desc' } : null) : { key, dir: 'asc' }))
+  const updateSelected = (next: Set<string>) => {
+    setSelected(next)
+    onSelectionChange?.(rows.filter((r) => next.has(rowKey(r))))
+  }
+  const clear = () => updateSelected(new Set())
+
+  const handlePageChange = (nextPage: number) => {
+    if (controlledPage === undefined) setInternalPage(nextPage)
+    onPageChange?.(nextPage)
+  }
+
+  const toggleSort = (key: string) => {
+    const next: SortState = sort?.key === key ? (sort.dir === 'asc' ? { key, dir: 'desc' } : null) : { key, dir: 'asc' }
+    if (controlledSort === undefined) setInternalSort(next)
+    onSortChange?.(next)
+  }
 
   return (
     <div className="flex flex-col">
@@ -143,7 +188,7 @@ export function DataTable<T>({
                     onChange={(v) => {
                       const next = new Set(selected)
                       visible.forEach((r) => (v ? next.add(rowKey(r)) : next.delete(rowKey(r))))
-                      setSelected(next)
+                      updateSelected(next)
                     }}
                   />
                 </th>
@@ -174,8 +219,14 @@ export function DataTable<T>({
               })}
             </tr>
           </thead>
-          <tbody key={`${current}-${sort?.key}-${sort?.dir}`}>
-            {visible.length === 0 ? (
+          <tbody key={`${current}-${sort?.key}-${sort?.dir}`} aria-busy={loading || undefined} className={cx(loading && 'opacity-50 transition-opacity')}>
+            {loading && visible.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length + (selectable ? 1 : 0)}>
+                  <p className="px-4 py-10 text-center type-body-s text-text-muted">Loading records…</p>
+                </td>
+              </tr>
+            ) : visible.length === 0 ? (
               <tr>
                 <td colSpan={columns.length + (selectable ? 1 : 0)}>{empty ?? <p className="px-4 py-10 text-center type-body-s text-text-muted">No records.</p>}</td>
               </tr>
@@ -204,7 +255,7 @@ export function DataTable<T>({
                           onChange={(v) => {
                             const next = new Set(selected)
                             v ? next.add(k) : next.delete(k)
-                            setSelected(next)
+                            updateSelected(next)
                           }}
                         />
                       </td>
@@ -221,13 +272,13 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {sorted.length > pageSize ? (
+      {effectiveTotal > pageSize ? (
         <div className="border-t border-border px-4 py-2.5">
           <Pagination
             page={current}
             pageCount={pageCount}
-            onChange={setPage}
-            summary={`Showing ${(current - 1) * pageSize + 1} to ${Math.min(current * pageSize, sorted.length)} of ${sorted.length}`}
+            onChange={handlePageChange}
+            summary={`Showing ${(current - 1) * pageSize + 1} to ${Math.min(current * pageSize, effectiveTotal)} of ${effectiveTotal}`}
           />
         </div>
       ) : null}

@@ -3,57 +3,119 @@ import { cx } from './cx'
 import { Button } from './Button'
 import { Glyph } from './Glyph'
 
-type Item = { id: string; name: string; size: number; progress: number; error?: string }
+export type FileUploadItem = {
+  id: string
+  name: string
+  size: number
+  progress: number
+  error?: string
+  file?: File
+}
+
+export type FileUploadProps = {
+  label: string
+  hint?: string
+  accept?: string
+  maxSizeMB?: number
+  disabled?: boolean
+  initial?: { name: string; size: number }[]
+  /** Real backend upload handler. When provided, replaces simulated progress. */
+  onUpload?: (file: File, onProgress: (percent: number) => void) => Promise<void>
+  /** Fires whenever the file list changes (add, remove, clear). */
+  onFilesChange?: (files: FileUploadItem[]) => void
+  /** Fires when a user removes a file (e.g. to trigger a backend DELETE request). */
+  onRemove?: (file: FileUploadItem) => void
+}
 
 const fmtSize = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`)
 
 /**
  * File upload: dashed dropzone (no upload icon) with a single consolidated
- * upload status box for one or multiple files.
+ * upload status box for one or multiple files. Supports real backend uploads via `onUpload`.
  */
 export function FileUpload({
   label,
   hint,
   accept,
   maxSizeMB = 10,
+  disabled = false,
   initial = [],
-}: {
-  label: string
-  hint?: string
-  accept?: string
-  maxSizeMB?: number
-  initial?: { name: string; size: number }[]
-}) {
+  onUpload,
+  onFilesChange,
+  onRemove,
+}: FileUploadProps) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [drag, setDrag] = useState(false)
-  const [items, setItems] = useState<Item[]>(() => initial.map((f, i) => ({ id: `init-${i}`, name: f.name, size: f.size, progress: 100 })))
+  const [items, setItems] = useState<FileUploadItem[]>(() =>
+    initial.map((f, i) => ({ id: `init-${i}`, name: f.name, size: f.size, progress: 100 })),
+  )
 
+  // Demo progress simulation only when no real `onUpload` handler is supplied
   useEffect(() => {
+    if (onUpload) return
     if (!items.some((i) => i.progress < 100 && !i.error)) return
     const t = setInterval(() => {
-      setItems((all) => all.map((i) => (i.progress < 100 && !i.error ? { ...i, progress: Math.min(100, i.progress + 8 + Math.random() * 18) } : i)))
+      setItems((all) =>
+        all.map((i) => (i.progress < 100 && !i.error ? { ...i, progress: Math.min(100, i.progress + 8 + Math.random() * 18) } : i)),
+      )
     }, 180)
     return () => clearInterval(t)
-  }, [items])
+  }, [items, onUpload])
+
+  const updateItems = (updater: (prev: FileUploadItem[]) => FileUploadItem[]) => {
+    setItems((prev) => {
+      const next = updater(prev)
+      onFilesChange?.(next)
+      return next
+    })
+  }
 
   const add = (files: FileList | null) => {
-    if (!files || files.length === 0) return
+    if (disabled || !files || files.length === 0) return
     const now = Date.now()
-    const next = Array.from(files).map((f, idx) => ({
+    const next: FileUploadItem[] = Array.from(files).map((f, idx) => ({
       id: `${f.name}-${f.size}-${now}-${idx}`,
       name: f.name,
       size: f.size,
       progress: 0,
+      file: f,
       error: f.size > maxSizeMB * 1e6 ? `Exceeds ${maxSizeMB} MB limit` : undefined,
     }))
-    setItems((all) => [...all, ...next])
+    updateItems((all) => [...all, ...next])
+
+    if (onUpload) {
+      next.forEach((entry) => {
+        if (entry.error || !entry.file) return
+        onUpload(entry.file, (percent) => {
+          const clamped = Math.max(0, Math.min(100, Math.round(percent)))
+          setItems((all) => all.map((x) => (x.id === entry.id ? { ...x, progress: clamped } : x)))
+        })
+          .then(() => {
+            updateItems((all) => all.map((x) => (x.id === entry.id ? { ...x, progress: 100 } : x)))
+          })
+          .catch((err: unknown) => {
+            const msg = err instanceof Error ? err.message : 'Upload failed'
+            updateItems((all) => all.map((x) => (x.id === entry.id ? { ...x, error: msg } : x)))
+          })
+      })
+    }
   }
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault()
     setDrag(false)
-    add(e.dataTransfer.files)
+    if (!disabled) add(e.dataTransfer.files)
+  }
+
+  const handleRemove = (item: FileUploadItem) => {
+    onRemove?.(item)
+    updateItems((all) => all.filter((x) => x.id !== item.id))
+  }
+
+  const handleClearAll = () => {
+    items.forEach((item) => onRemove?.(item))
+    updateItems(() => [])
   }
 
   const total = items.length
@@ -97,7 +159,7 @@ export function FileUpload({
         <p className="type-body-s text-text">
           {drag ? 'Release to add files.' : 'Drag photos or documents here, or choose files below.'}
         </p>
-        <Button size="sm" variant="secondary" leading="plus" onClick={() => input.current?.click()}>
+        <Button size="sm" variant="secondary" leading="plus" disabled={disabled} onClick={() => input.current?.click()}>
           Choose files
         </Button>
         {hint ? <p className="type-caption text-text-muted">{hint}</p> : null}
@@ -106,6 +168,7 @@ export function FileUpload({
           ref={input}
           type="file"
           multiple
+          disabled={disabled}
           accept={accept}
           className="sr-only"
           onChange={(e) => {
@@ -137,8 +200,9 @@ export function FileUpload({
                 {total > 1 ? (
                   <button
                     type="button"
-                    onClick={() => setItems([])}
-                    className="cursor-pointer type-caption text-text-muted underline underline-offset-2 hover:text-text"
+                    disabled={disabled}
+                    onClick={handleClearAll}
+                    className="cursor-pointer type-caption text-text-muted underline underline-offset-2 hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Clear all
                   </button>
@@ -176,9 +240,10 @@ export function FileUpload({
                   </span>
                   <button
                     type="button"
+                    disabled={disabled}
                     aria-label={`Remove ${f.name}`}
-                    onClick={() => setItems((all) => all.filter((x) => x.id !== f.id))}
-                    className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center text-text-muted hover:text-text"
+                    onClick={() => handleRemove(f)}
+                    className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center text-text-muted hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Glyph name="close" size={11} />
                   </button>

@@ -17,6 +17,21 @@ const commands: (Command | 'sep')[] = [
   { cmd: 'formatBlock', arg: 'BLOCKQUOTE', label: 'Quote', display: <span className="type-caption normal-case">Quote</span> },
 ]
 
+export type TextEditorProps = {
+  label: ReactNode
+  /** Uncontrolled initial HTML content */
+  initialHTML?: string
+  /** Optional controlled HTML value */
+  value?: string
+  /** Callback fired on edits and formatting changes with both HTML and plain text */
+  onChange?: (html: string, plainText: string) => void
+  placeholder?: string
+  maxLength?: number
+  disabled?: boolean
+  hint?: ReactNode
+  footer?: ReactNode
+}
+
 /**
  * Rich text editor for officer notes and resolution remarks.
  * Toolbar uses letters and words, not icons. Square, 1px border.
@@ -24,31 +39,28 @@ const commands: (Command | 'sep')[] = [
 export function TextEditor({
   label,
   initialHTML = '',
+  value,
+  onChange,
   placeholder = 'Write a note',
   maxLength = 1000,
+  disabled = false,
   hint,
   footer,
-}: {
-  label: ReactNode
-  initialHTML?: string
-  placeholder?: string
-  maxLength?: number
-  hint?: ReactNode
-  footer?: ReactNode
-}) {
+}: TextEditorProps) {
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
   const [count, setCount] = useState(0)
   const [activeCmds, setActiveCmds] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
-    if (ref.current) {
-      ref.current.innerHTML = initialHTML
+    const html = value !== undefined ? value : initialHTML
+    if (ref.current && ref.current.innerHTML !== html) {
+      ref.current.innerHTML = html
       setCount(ref.current.innerText.trim().length)
     }
-  }, [initialHTML])
+  }, [initialHTML, value])
 
-  const refresh = () => {
+  const refresh = (emitChange = false) => {
     const next: Record<string, boolean> = {}
     for (const c of ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList']) {
       try {
@@ -58,13 +70,18 @@ export function TextEditor({
       }
     }
     setActiveCmds(next)
-    setCount(ref.current?.innerText.trim().length ?? 0)
+    const plain = ref.current?.innerText.trim() ?? ''
+    setCount(plain.length)
+    if (emitChange && ref.current) {
+      onChange?.(ref.current.innerHTML, plain)
+    }
   }
 
   const run = (c: Command) => {
+    if (disabled) return
     ref.current?.focus()
     document.execCommand(c.cmd, false, c.arg)
-    refresh()
+    refresh(true)
   }
 
   const over = count > maxLength
@@ -87,13 +104,14 @@ export function TextEditor({
               <button
                 key={c.label}
                 type="button"
+                disabled={disabled}
                 title={c.label}
                 aria-label={c.label}
                 aria-pressed={activeCmds[c.cmd] || undefined}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => run(c)}
                 className={cx(
-                  'inline-flex h-8 min-w-8 cursor-pointer items-center justify-center px-2 text-text transition-colors',
+                  'inline-flex h-8 min-w-8 cursor-pointer items-center justify-center px-2 text-text transition-colors disabled:cursor-not-allowed disabled:text-text-muted',
                   activeCmds[c.cmd] ? 'bg-action text-on-action' : 'hover:bg-hover',
                 )}
               >
@@ -106,15 +124,17 @@ export function TextEditor({
           ref={ref}
           role="textbox"
           aria-multiline="true"
+          aria-disabled={disabled || undefined}
           aria-labelledby={`${id}-label`}
-          contentEditable
+          contentEditable={!disabled}
           suppressContentEditableWarning
           data-placeholder={placeholder}
-          onInput={refresh}
-          onKeyUp={refresh}
-          onMouseUp={refresh}
+          onInput={() => refresh(true)}
+          onKeyUp={() => refresh(false)}
+          onMouseUp={() => refresh(false)}
           className={cx(
             'min-h-36 px-4 py-3 type-body text-text outline-none',
+            disabled && 'bg-surface-sunken text-text-muted cursor-not-allowed',
             '[&_h3]:type-heading [&_h3]:mb-1 [&_ul]:list-none [&_ul]:pl-0 [&_ul>li]:relative [&_ul>li]:pl-4',
             '[&_ul>li]:before:absolute [&_ul>li]:before:left-0 [&_ul>li]:before:top-[0.65em] [&_ul>li]:before:size-1.5 [&_ul>li]:before:bg-slate [&_ul>li]:before:content-[""]',
             '[&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l [&_blockquote]:border-rule [&_blockquote]:pl-3 [&_blockquote]:text-text-muted',
