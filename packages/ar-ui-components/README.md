@@ -1,4 +1,4 @@
-# AR UI Components (`@airawat/ar-ui-components`)
+# AR UI Components (`@awanisharf/ar-ui-components`)
 
 > Official, production-ready React component library for the **Airawat Research Foundation (ARF)** design system.
 
@@ -10,18 +10,18 @@
 
 ## 1. Installation
 
-Install `@airawat/ar-ui-components` via npm, pnpm or yarn:
+Install `@awanisharf/ar-ui-components` via npm, pnpm or yarn:
 
 ```bash
-npm install @airawat/ar-ui-components
+npm install @awanisharf/ar-ui-components
 ```
 
 ### GitHub Packages Authentication (`.npmrc`)
 
-Initially, `@airawat/ar-ui-components` is hosted on the Airawat GitHub Packages registry. Add the following to your project's `.npmrc` file:
+Initially, `@awanisharf/ar-ui-components` is hosted on the Airawat GitHub Packages registry. Add the following to your project's `.npmrc` file:
 
 ```ini
-@airawat:registry=https://npm.pkg.github.com
+@awanisharf:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 ```
 
@@ -36,10 +36,10 @@ Wrap your application in `ARProvider` and import the standalone CSS bundle:
 ```tsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { ARProvider, Button, Card } from '@airawat/ar-ui-components';
+import { ARProvider, Button, Card } from '@awanisharf/ar-ui-components';
 
 // Import the complete Airawat Design System styles (fonts, tokens, utilities)
-import '@airawat/ar-ui-components/style.css';
+import '@awanisharf/ar-ui-components/style.css';
 
 function App() {
   return (
@@ -65,12 +65,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
 For optimized tree-shaking and granular imports, individual component subpaths are fully supported:
 
 ```tsx
-import { Button, IconButton } from '@airawat/ar-ui-components/button';
-import { Input, Textarea, SearchInput } from '@airawat/ar-ui-components/input';
-import { Select, MultiSelect } from '@airawat/ar-ui-components/select';
-import { Modal } from '@airawat/ar-ui-components/modal';
-import { Table, Pagination } from '@airawat/ar-ui-components/table';
-import { ARProvider, useARTheme } from '@airawat/ar-ui-components/theme';
+import { Button, IconButton } from '@awanisharf/ar-ui-components/button';
+import { Input, Textarea, SearchInput } from '@awanisharf/ar-ui-components/input';
+import { Select, MultiSelect } from '@awanisharf/ar-ui-components/select';
+import { Modal } from '@awanisharf/ar-ui-components/modal';
+import { Table, Pagination } from '@awanisharf/ar-ui-components/table';
+import { ARProvider, useARTheme } from '@awanisharf/ar-ui-components/theme';
 ```
 
 ---
@@ -106,7 +106,7 @@ The `ARProvider` manages both light/dark surface modes and project-specific colo
 ### Using the Theme Hook
 
 ```tsx
-import { useARTheme, Button } from '@airawat/ar-ui-components';
+import { useARTheme, Button } from '@awanisharf/ar-ui-components';
 
 export function HeaderThemeToggle() {
   const { theme, toggleTheme, setProject, project } = useARTheme();

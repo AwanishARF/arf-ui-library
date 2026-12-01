@@ -8,8 +8,8 @@
     "moduleResolution": "bundler",
     "baseUrl": ".",
     "paths": {
-      "@airawat/ar-ui-components": ["../../packages/ar-ui-components/dist/index.d.ts"],
-      "@airawat/ar-ui-components/*": ["../../packages/ar-ui-components/dist/*"]
+      "@awanisharf/ar-ui-components": ["../../packages/ar-ui-components/dist/index.d.ts"],
+      "@awanisharf/ar-ui-components/*": ["../../packages/ar-ui-components/dist/*"]
     },
     "resolveJsonModule": true,
     "isolatedModules": true,

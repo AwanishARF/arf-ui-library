@@ -28,7 +28,7 @@ export function InstallationSection() {
       title="Installation & Getting Started"
       headline="Installable React component library,"
       accent="built for civic systems."
-      intro="AR UI Components (@airawat/ar-ui-components) is distributed as an independent, tree-shakeable npm package for Airawat Research Foundation (ARF) engineers. Install it into any modern React 18 or 19 project and import components directly with full TypeScript autocomplete, zero styling conflicts, and centralized project theming."
+      intro="AR UI Components (@awanisharf/ar-ui-components) is distributed as an independent, tree-shakeable npm package for Airawat Research Foundation (ARF) engineers. Install it into any modern React 18 or 19 project and import components directly with full TypeScript autocomplete, zero styling conflicts, and centralized project theming."
     >
       {/* 1. Quick Install & .npmrc strip */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -36,10 +36,10 @@ export function InstallationSection() {
           <div className="flex flex-col gap-3">
             <span className="type-caption text-text-muted">Terminal installation command:</span>
             <div className="flex items-center justify-between border border-border bg-surface-sunken p-3 font-mono text-[12px] text-text">
-              <code>npm install @airawat/ar-ui-components</code>
+              <code>npm install @awanisharf/ar-ui-components</code>
               <button
                 type="button"
-                onClick={() => copy('npm', 'npm install @airawat/ar-ui-components')}
+                onClick={() => copy('npm', 'npm install @awanisharf/ar-ui-components')}
                 className="cursor-pointer type-caption uppercase font-mono text-[10px] text-text-muted hover:text-text"
               >
                 {copiedKey === 'npm' ? 'Copied!' : 'Copy'}
@@ -47,9 +47,9 @@ export function InstallationSection() {
             </div>
             <div className="flex flex-wrap gap-2 type-caption text-text-muted">
               <span>Alternative:</span>
-              <code className="text-text">pnpm add @airawat/ar-ui-components</code>
+              <code className="text-text">pnpm add @awanisharf/ar-ui-components</code>
               <span>or</span>
-              <code className="text-text">yarn add @airawat/ar-ui-components</code>
+              <code className="text-text">yarn add @awanisharf/ar-ui-components</code>
             </div>
           </div>
         </Specimen>
@@ -58,7 +58,7 @@ export function InstallationSection() {
           <div className="flex flex-col gap-3">
             <span className="type-caption text-text-muted">Add to project root .npmrc:</span>
             <pre className="overflow-auto border border-border bg-surface-sunken p-3 font-mono text-[11px] leading-relaxed text-text">
-{`@airawat:registry=https://npm.pkg.github.com
+{`@awanisharf:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=\${GITHUB_TOKEN}`}
             </pre>
             <span className="type-caption text-text-muted">
@@ -74,7 +74,7 @@ export function InstallationSection() {
           <div className="flex flex-col gap-4">
             <span className="type-heading font-medium text-text">1. Setup Provider in main.tsx or App.tsx</span>
             <p className="type-body-s text-text-muted">
-              Wrap your root application with <code>ARProvider</code> and import <code>@airawat/ar-ui-components/style.css</code>. This injects all Airawat design tokens, typography rules, status colors, and theme variables across your DOM.
+              Wrap your root application with <code>ARProvider</code> and import <code>@awanisharf/ar-ui-components/style.css</code>. This injects all Airawat design tokens, typography rules, status colors, and theme variables across your DOM.
             </p>
             <div className="border border-border bg-surface-raised p-4">
               <span className="type-label text-text-label">Active Project Themes</span>
@@ -109,10 +109,10 @@ export function InstallationSection() {
             <pre className="h-full overflow-auto border border-border bg-surface-sunken p-4 font-mono text-[11px] leading-relaxed text-text">
 {`import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { ARProvider, Button, Card } from '@airawat/ar-ui-components'
+import { ARProvider, Button, Card } from '@awanisharf/ar-ui-components'
 
 // Import standalone Airawat styling & design tokens
-import '@airawat/ar-ui-components/style.css'
+import '@awanisharf/ar-ui-components/style.css'
 
 function App() {
   return (
@@ -151,7 +151,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(<App />)`}
   Toggle,
   Breadcrumbs,
   AirawatMap
-} from '@airawat/ar-ui-components'`}
+} from '@awanisharf/ar-ui-components'`}
           </pre>
           <span className="mt-3 block type-caption text-text-muted">
             All 40+ components, types and theme utilities can be imported directly from the root package.
@@ -160,12 +160,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(<App />)`}
 
         <Specimen name="Subpath Imports (Optimized Tree-Shaking)" code="IMPORT-SUBPATH">
           <pre className="overflow-auto border border-border bg-surface-sunken p-4 font-mono text-[11px] leading-relaxed text-text">
-{`import { Button, IconButton } from '@airawat/ar-ui-components/button'
-import { Input, Textarea } from '@airawat/ar-ui-components/input'
-import { Select } from '@airawat/ar-ui-components/select'
-import { Modal } from '@airawat/ar-ui-components/modal'
-import { Table, Pagination } from '@airawat/ar-ui-components/table'
-import { ARProvider, useARTheme } from '@airawat/ar-ui-components/theme'`}
+{`import { Button, IconButton } from '@awanisharf/ar-ui-components/button'
+import { Input, Textarea } from '@awanisharf/ar-ui-components/input'
+import { Select } from '@awanisharf/ar-ui-components/select'
+import { Modal } from '@awanisharf/ar-ui-components/modal'
+import { Table, Pagination } from '@awanisharf/ar-ui-components/table'
+import { ARProvider, useARTheme } from '@awanisharf/ar-ui-components/theme'`}
           </pre>
           <span className="mt-3 block type-caption text-text-muted">
             Direct subpath imports allow optimal dead-code elimination in bundlers without loading unused assets.
@@ -179,7 +179,7 @@ import { ARProvider, useARTheme } from '@airawat/ar-ui-components/theme'`}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
             <div className="flex items-center gap-3">
               <span className="type-label text-text-label">Live Consumer Sandbox</span>
-              <span className="type-caption text-text-muted">Simulating @airawat/ar-ui-components</span>
+              <span className="type-caption text-text-muted">Simulating @awanisharf/ar-ui-components</span>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -245,7 +245,7 @@ import { ARProvider, useARTheme } from '@airawat/ar-ui-components/theme'`}
       <Rules
         title="Package Usage Guardrails"
         items={[
-          'Always wrap your root application with <ARProvider> and import "@airawat/ar-ui-components/style.css" once in your entry file.',
+          'Always wrap your root application with <ARProvider> and import "@awanisharf/ar-ui-components/style.css" once in your entry file.',
           'Use the "project" prop on ARProvider to align CTAs and accents with your specific ARF product (PGR, VMS, Property Tax, iDSS, HUDD).',
           'Components use 0px square corners, 1px rules, and zero drop shadows by design. Do not apply border-radius overrides except for Avatar and StageTag.',
           'Never rely on color alone: pass descriptive text, codes, or words beside every badge, indicator, and toggle switch.',

@@ -14,7 +14,7 @@ import {
   Breadcrumbs,
   Alert,
   type Column,
-} from '@airawat/ar-ui-components'
+} from '@awanisharf/ar-ui-components'
 
 type GrievanceRecord = {
   id: string
@@ -76,7 +76,7 @@ function ConsumerContent() {
             items={[
               { label: 'Airawat Portal' },
               { label: 'Consumer App Verification' },
-              { label: `@airawat/ar-ui-components` },
+              { label: `@awanisharf/ar-ui-components` },
             ]}
           />
           <h1 className="mt-2 text-3xl font-display font-medium text-text">
@@ -85,7 +85,7 @@ function ConsumerContent() {
           <p className="mt-1 text-sm text-text-muted">
             Testing components imported directly from the installable package{' '}
             <code className="font-mono text-xs bg-surface-raised px-1.5 py-0.5 border border-border">
-              @airawat/ar-ui-components
+              @awanisharf/ar-ui-components
             </code>
           </p>
         </div>
@@ -134,7 +134,7 @@ function ConsumerContent() {
 
       {/* Operational Banner */}
       <Alert tone="info" title="Installed Package Health" code="PKG-VERIFIED">
-        All reusable components rendered below are imported from <code>@airawat/ar-ui-components</code>.
+        All reusable components rendered below are imported from <code>@awanisharf/ar-ui-components</code>.
       </Alert>
 
       {/* Grid of Tested Components */}

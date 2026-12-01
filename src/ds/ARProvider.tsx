@@ -102,8 +102,8 @@ export type ARProviderProps = {
  *
  * @example
  * ```tsx
- * import { ARProvider, Button } from "@airawat/ar-ui-components";
- * import "@airawat/ar-ui-components/style.css";
+ * import { ARProvider, Button } from "@awanisharf/ar-ui-components";
+ * import "@awanisharf/ar-ui-components/style.css";
  *
  * export default function App() {
  *   return (

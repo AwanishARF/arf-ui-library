@@ -7,8 +7,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@airawat/ar-ui-components/style.css': path.resolve(__dirname, '../../packages/ar-ui-components/dist/style.css'),
-      '@airawat/ar-ui-components': path.resolve(__dirname, '../../packages/ar-ui-components/dist/index.js'),
+      '@awanisharf/ar-ui-components/style.css': path.resolve(__dirname, '../../packages/ar-ui-components/dist/style.css'),
+      '@awanisharf/ar-ui-components': path.resolve(__dirname, '../../packages/ar-ui-components/dist/index.js'),
     },
   },
   build: {

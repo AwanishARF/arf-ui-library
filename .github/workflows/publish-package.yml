@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version bump (e.g. patch, minor, major, or explicit 1.0.1)'
+        description: 'Version to publish (use "current" for package.json version, or patch/minor/major/1.0.1)'
         required: true
-        default: 'patch'
+        default: 'current'
 
 jobs:
   publish:
@@ -25,12 +25,12 @@ jobs:
         with:
           node-version: 22
           registry-url: 'https://npm.pkg.github.com'
-          scope: '@airawat'
+          scope: '@awanisharf'
 
       - name: Install Root Dependencies
         run: npm ci
 
-      - name: Build @airawat/ar-ui-components
+      - name: Build @awanisharf/ar-ui-components
         run: |
           npx vite build --config packages/ar-ui-components/vite.config.ts
           npx tsc --project packages/ar-ui-components/tsconfig.build.json
@@ -38,9 +38,15 @@ jobs:
       - name: Run Typecheck on Consumer Application
         run: npx tsc --project examples/react-app/tsconfig.json
 
+      - name: Apply Optional Version Bump
+        if: github.event_name == 'workflow_dispatch' && inputs.version != 'current'
+        working-directory: packages/ar-ui-components
+        run: npm version "${{ inputs.version }}" --no-git-tag-version
+
       - name: Publish Package to GitHub Packages
         working-directory: packages/ar-ui-components
-        run: npm publish
+        run: npm publish --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
 
